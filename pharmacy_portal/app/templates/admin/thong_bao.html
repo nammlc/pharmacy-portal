@@ -70,14 +70,8 @@
   </li>
   {% endfor %}
 </ul>
-{% set tong_trang = (tong // moi_trang) + (1 if tong % moi_trang else 0) %}
-{% if tong_trang > 1 %}
-<nav class="yk-pager" aria-label="Phân trang">
-  {% if trang > 1 %}<a href="{{ url_for('admin_thong_bao.danh_sach', chua_doc=1 if chi_chua_doc else None, trang=trang - 1) }}">‹ Trước</a>{% endif %}
-  <span>Trang {{ trang }} / {{ tong_trang }}</span>
-  {% if trang < tong_trang %}<a href="{{ url_for('admin_thong_bao.danh_sach', chua_doc=1 if chi_chua_doc else None, trang=trang + 1) }}">Sau ›</a>{% endif %}
-</nav>
-{% endif %}
+{% from "admin/_phan_trang.html" import so_trang %}
+{{ so_trang(trang, tong, moi_trang, url_for('admin_thong_bao.danh_sach', chua_doc=1 if chi_chua_doc else None, trang='__P__'), 'thông báo') }}
 {% else %}
 <div class="adm-empty">Không có thông báo nào.</div>
 {% endif %}

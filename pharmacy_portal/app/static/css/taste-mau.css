@@ -22,14 +22,13 @@
 .pg .site-main { overflow-x: clip; }
 
 /* ---------- đầu trang: hai hình khối mờ đứng yên, giống nền hero trang chủ ---------- */
-.pg .tk-head, .pg .tk-detail { position: relative; isolation: isolate; }
+.pg .tk-head { position: relative; isolation: isolate; }
 .pg .tk-head { z-index: 3; }
-.pg .tk-head::before, .pg .tk-head::after,
-.pg .tk-detail::before, .pg .tk-detail::after { content: ""; position: absolute; z-index: -1; border-radius: 50%; filter: blur(70px); pointer-events: none; }
-.pg .tk-head::before, .pg .tk-detail::before { width: 420px; height: 420px; left: -120px; top: -140px; background: color-mix(in srgb, var(--pc) 55%, #fff); opacity: .30; }
-.pg .tk-head::after, .pg .tk-detail::after { width: 380px; height: 380px; right: -110px; top: -40px; background: color-mix(in srgb, var(--pc2) 50%, #fff); opacity: .24; }
+.pg .tk-head::before, .pg .tk-head::after { content: ""; position: absolute; z-index: -1; border-radius: 50%; filter: blur(70px); pointer-events: none; }
+.pg .tk-head::before { width: 420px; height: 420px; left: -120px; top: -140px; background: color-mix(in srgb, var(--pc) 55%, #fff); opacity: .30; }
+.pg .tk-head::after { width: 380px; height: 380px; right: -110px; top: -40px; background: color-mix(in srgb, var(--pc2) 50%, #fff); opacity: .24; }
 @media (max-width: 900px) {
-  .pg .tk-head::before, .pg .tk-head::after, .pg .tk-detail::before, .pg .tk-detail::after { filter: blur(50px); width: 300px; height: 300px; }
+  .pg .tk-head::before, .pg .tk-head::after { filter: blur(50px); width: 300px; height: 300px; }
 }
 
 /* nhãn trang (crumb): viên thuốc màu */
@@ -148,4 +147,12 @@
 
 @media (prefers-reduced-motion: reduce) {
   .pg .tk-row { transition: none; }
+}
+
+/* ---------- ô tìm kiếm trên điện thoại: nút gọn lại, chữ gợi ý không bị cắt cụt ---------- */
+.tk-search input::placeholder { text-overflow: ellipsis; }
+@media (max-width: 640px) {
+  .tk-search { gap: 4px; padding: 6px 6px 6px 12px; }
+  .tk-search input { font-size: 15px; }
+  .tk-search .tk-btn { padding: 0 14px; }
 }

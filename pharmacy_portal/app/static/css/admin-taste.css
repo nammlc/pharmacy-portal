@@ -120,3 +120,16 @@ body { background: var(--p-bg); color: var(--p-ink); font: 400 16px/1.55 var(--f
 .row-act .tr-restore { background: var(--p-ink); color: var(--p-bg); border-color: var(--p-ink); }
 @media (hover: hover) { .row-act .tr-restore:hover { background: color-mix(in srgb, var(--p-ink) 86%, var(--p-bg)); color: var(--p-bg); } }
 @media (max-width: 900px) { .tr-filter .adm-select, .tr-filter input { flex: 1 1 100%; max-width: none; } }
+
+/* Tin nhắn riêng: cột thao tác – nhãn trạng thái và nút Mở xếp dọc, cách nhau, không xuống dòng */
+.tn-act-cell { text-align: right; vertical-align: middle; }
+.tn-act { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.tn-act .tl-badge, .tn-act .nav-badge { white-space: nowrap; margin: 0 !important; }
+.tn-act .tl-badge { min-height: 28px; padding: 0 12px; font-size: 13px; line-height: 1; align-self: flex-end; }
+.tn-act .tl-da { background: #e3f1e6; color: #2f6b3c; }
+.tn-act .tl-chua { background: #fbecd2; color: #8a5a12; }
+.tn-act .btn { min-width: 72px; justify-content: center; }
+
+/* Phân trang có số: xuống dòng gọn trên màn hình hẹp */
+nav.adm-pt { flex-wrap: wrap; row-gap: 10px; }
+@media (max-width: 640px) { nav.adm-pt { justify-content: center; } .adm-pt-btn { min-width: 40px; min-height: 40px; padding: 0 8px; } }
