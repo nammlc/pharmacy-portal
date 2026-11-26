@@ -31,18 +31,19 @@ class Hero(Co):
 
     def test_no_image_keeps_default_blue_hero(self):
         h = self.trang_chu()
-        self.assertNotIn("hero--anh", h); self.assertNotIn("<picture>", h)
+        self.assertNotIn('class="hero-bg"', h); self.assertNotIn("<picture>", h)
+        self.assertIn("tk-quick", h)                                          # thay chỗ ảnh bằng 4 lối tắt, không để khung trống
 
     def test_only_pc_image_is_used_for_all_screens(self):
         self.dat(**{H.K_ANH: PC})
         h = self.trang_chu()
-        self.assertIn("hero--anh", h); self.assertIn("v111/pharmacy/hero/pc.jpg", h)
+        self.assertIn('class="hero-bg"', h); self.assertIn("v111/pharmacy/hero/pc.jpg", h)
         self.assertNotIn("<source", h)
 
     def test_only_mobile_image_is_used_for_all_screens(self):
         self.dat(**{H.K_ANH_MOBILE: MB})
         h = self.trang_chu()
-        self.assertIn("hero--anh", h); self.assertIn("v222/pharmacy/hero_mobile/mb.jpg", h)
+        self.assertIn('class="hero-bg"', h); self.assertIn("v222/pharmacy/hero_mobile/mb.jpg", h)
         self.assertNotIn("<source", h)
 
     def test_both_images_phone_gets_its_own_source(self):
@@ -99,6 +100,37 @@ class Hero(Co):
     def test_anonymous_cannot_open_hero_admin(self):
         r = self.client().get("/admin/anh-trang-chu/")
         self.assertIn(r.status_code, (301, 302, 303, 401, 403))
+
+
+class DoPhuRiengPcMobile(Co):
+    """Độ phủ màu xanh chỉnh RIÊNG cho máy tính và điện thoại (trước đây dùng chung 1 giá trị, và máy tính bị CSS cố định bỏ qua)."""
+
+    def test_pc_and_mobile_overlay_are_saved_separately_but_no_longer_painted_on_the_photo(self):
+        def luu():
+            from app import db
+            CaiDat.dat(H.K_ANH, PC); CaiDat.dat(H.K_ANH_MOBILE, MB); db.session.commit()
+        self.q(luu)
+        a = self.admin()
+        r = a.post("/admin/anh-trang-chu/", data={"do_phu": "50", "do_phu_mobile": "35"}, content_type="multipart/form-data")
+        self.assertIn(r.status_code, (302, 303))
+        self.assertEqual(self.q(lambda: (CaiDat.lay(H.K_DO_PHU), CaiDat.lay(H.K_DO_PHU_MOBILE))), ("50", "35"))
+        h = self.client().get("/").get_data(as_text=True)
+        # Giao diện mới: ảnh nguyên vẹn, KHÔNG có lớp phủ màu hay chữ đè lên ảnh
+        self.assertNotIn("hero-phu", h); self.assertNotIn("--hero-m2", h)
+        f = a.get("/admin/anh-trang-chu/").get_data(as_text=True)
+        self.assertIn('name="do_phu_mobile"', f); self.assertIn('name="do_phu"', f)    # còn trong form (ẩn) để không mất giá trị đã lưu
+
+    def test_old_form_without_mobile_field_keeps_saved_mobile_value(self):
+        a = self.admin()
+        a.post("/admin/anh-trang-chu/", data={"do_phu": "60", "do_phu_mobile": "40"}, content_type="multipart/form-data")
+        a.post("/admin/anh-trang-chu/", data={"do_phu": "70"}, content_type="multipart/form-data")
+        self.assertEqual(self.q(lambda: (CaiDat.lay(H.K_DO_PHU), CaiDat.lay(H.K_DO_PHU_MOBILE))), ("70", "40"))
+
+    def test_low_overlay_is_lighter_everywhere_not_floored_at_045(self):
+        t, g, d = H.tinh_alpha(35)
+        self.assertLessEqual(t, g); self.assertEqual(g, 0.35)
+        self.assertEqual(H.kep_do_phu(5), H.DO_PHU_MIN)
+        self.assertEqual(H.tinh_pc(66), (0.8, 0.52, 0.14))        # giữ đúng giao diện hiện tại ở giá trị mặc định
 
 
 if __name__ == "__main__":

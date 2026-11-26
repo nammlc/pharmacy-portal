@@ -389,7 +389,25 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
   document.addEventListener("DOMContentLoaded", function () {
-    document.querySelectorAll(".hero-search, .search-form").forEach(gan);
+    document.querySelectorAll(".hero-search, .search-form, .tk-search").forEach(gan);
   });
   window.addEventListener("pageshow", reset);
+})();
+
+/* Mục lục trang chi tiết thuốc: tô sáng mục đang đọc */
+(function () {
+  document.addEventListener("DOMContentLoaded", function () {
+    var links = document.querySelectorAll(".drug-toc a[href^='#']");
+    if (!links.length || !("IntersectionObserver" in window)) return;
+    var map = {};
+    links.forEach(function (a) { var s = document.getElementById(a.getAttribute("href").slice(1)); if (s) map[s.id] = a; });
+    var obs = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        links.forEach(function (a) { a.classList.remove("is-active"); a.removeAttribute("aria-current"); });
+        var a = map[e.target.id]; if (a) { a.classList.add("is-active"); a.setAttribute("aria-current", "location"); }
+      });
+    }, { rootMargin: "-20% 0px -65% 0px" });
+    Object.keys(map).forEach(function (id) { obs.observe(document.getElementById(id)); });
+  });
 })();
