@@ -1,5 +1,6 @@
 {% extends "admin/base.html" %}
 {% from "_icons.html" import ic %}
+{% from "admin/_phan_trang.html" import so_trang %}
 {% block title %}Hỏi đáp &amp; bình luận{% endblock %}
 {% block page_eyebrow %}Phản hồi{% endblock %}
 
@@ -52,6 +53,7 @@
   <button type="submit" class="btn btn-outline btn-sm" onclick="return confirm('Áp dụng cho các ý kiến đã chọn?')">Áp dụng</button>
 </form>
 
+{{ so_trang(trang, tong, moi_trang, trang_link('__P__'), 'ý kiến') }}
 <div class="yk-list">
   {% for y in muc %}
   <article class="yk-card yk-{{ y.trang_thai }}" id="yk-{{ y.id }}">
@@ -107,7 +109,6 @@
   {% endfor %}
 </div>
 
-{% from "admin/_phan_trang.html" import so_trang %}
 {{ so_trang(trang, tong, moi_trang, trang_link('__P__'), 'ý kiến') }}
 {% else %}
 <div class="adm-empty">Không có ý kiến nào {% if trang_thai == 'cho_duyet' %}đang chờ duyệt{% else %}khớp bộ lọc{% endif %}.</div>

@@ -14,7 +14,7 @@ from app.utils import kenh_ngoai as KN
 from app.utils.nhat_ky import ghi
 
 bp = Blueprint("admin_y_kien", __name__, url_prefix="/admin/y-kien")
-MOI_TRANG = 20
+MOI_TRANG = 10
 HANH_DONG = {"duyet": "da_duyet", "tu_choi": "tu_choi", "spam": "spam", "cho_duyet": "cho_duyet"}
 
 

@@ -133,3 +133,8 @@ body { background: var(--p-bg); color: var(--p-ink); font: 400 16px/1.55 var(--f
 /* Phân trang có số: xuống dòng gọn trên màn hình hẹp */
 nav.adm-pt { flex-wrap: wrap; row-gap: 10px; }
 @media (max-width: 640px) { nav.adm-pt { justify-content: center; } .adm-pt-btn { min-width: 40px; min-height: 40px; padding: 0 8px; } }
+
+/* Hỏi đáp & bình luận: thanh thao tác hàng loạt gọn trên một hàng; phân trang ở đầu danh sách */
+.yk-bulk { gap: 12px; }
+.yk-bulk .adm-select { width: auto; min-width: 220px; flex: 0 0 auto; }
+.yk-bulk + nav.adm-pt, nav.adm-pt + .yk-list { margin-top: 0; }
