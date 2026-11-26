@@ -12,7 +12,7 @@ from app.utils.thoi_gian import gio_vn
 
 bp = Blueprint("tb_api", __name__, url_prefix="/api/thong-bao")
 bp_admin = Blueprint("admin_thong_bao", __name__, url_prefix="/admin/thong-bao", cli_group=None)   # cli_group=None: lệnh flask nằm ở cấp cao nhất
-MOI_TRANG = 30
+MOI_TRANG = 10
 
 
 def _json(d, ma=200):
