@@ -138,3 +138,10 @@ nav.adm-pt { flex-wrap: wrap; row-gap: 10px; }
 .yk-bulk { gap: 12px; }
 .yk-bulk .adm-select { width: auto; min-width: 220px; flex: 0 0 auto; }
 .yk-bulk + nav.adm-pt, nav.adm-pt + .yk-list { margin-top: 0; }
+
+/* Hàng tìm kiếm / lọc ở các danh sách admin: ô tìm, ô chọn và nút nằm cùng một hàng (xuống dòng khi hẹp) */
+.adm-search-row { align-items: center; }
+.adm-search-row input[type="text"], .adm-search-row input[type="search"] { flex: 1 1 280px; width: auto; min-width: 0; max-width: 460px; }
+.adm-search-row .adm-select { flex: 0 1 240px; width: auto; min-width: 180px; }
+.adm-search-row .btn { flex: 0 0 auto; }
+.adm-search-row input[type="text"], .adm-search-row input[type="search"], .adm-search-row .adm-select { min-height: 44px; box-sizing: border-box; }

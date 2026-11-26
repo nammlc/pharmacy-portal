@@ -33,9 +33,11 @@
 
 {# Phân trang có số trang cho các danh sách tự đếm (không dùng đối tượng paginate).
    mau = đường dẫn của MỘT trang mà số trang được thay bằng __P__ (vd url_for('...', q=q, trang='__P__')). #}
-{% macro so_trang(trang, tong, moi_trang, mau, don_vi='mục') %}
+{% macro so_trang(trang, tong, moi_trang, mau, don_vi='mục', luon=False) %}
 {% set tong_trang = (tong // moi_trang) + (1 if tong % moi_trang else 0) %}
-{% if tong_trang > 1 %}
+{% if tong_trang <= 1 and luon and tong > 0 %}
+<nav class="adm-pt" aria-label="Phân trang"><span class="adm-pt-info">{{ tong }} {{ don_vi }} · trang 1/1</span></nav>
+{% elif tong_trang > 1 %}
 {% set cac = [] %}
 {% for p in range(1, tong_trang + 1) %}
   {% if p == 1 or p == tong_trang or (p >= trang - 1 and p <= trang + 1) %}{% set _ = cac.append(p) %}
