@@ -19,17 +19,12 @@
 /* ---------- nền trang trí (hình khối trôi nhẹ, khoá trong khung riêng nên không gây cuộn ngang) ---------- */
 .sd-hero, .sd-dark { position: relative; }
 .sd-deco { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
-.sd-hero > .tk-hero__grid, .sd-hero > .tk-hero__pic { position: relative; z-index: 1; }
-.sd-blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .55; will-change: transform; }
+.sd-hero > .tk-hero__grid, .sd-hero > .tk-hero__pic { position: relative; }
+.sd-hero > .tk-hero__pic { z-index: 1; }
+.sd-hero > .tk-hero__grid { z-index: 5; }      /* khung chữ + ô tìm kiếm phải nằm TRÊN ảnh, để danh sách gợi ý không bị ảnh đè */
+.sd-blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .32; will-change: transform; }
 .sd-blob--a { width: 520px; height: 520px; left: -140px; top: -120px; background: color-mix(in srgb, var(--c-teal) 55%, #fff); }
-.sd-blob--b { width: 460px; height: 460px; right: -120px; top: 40px; background: color-mix(in srgb, var(--c-amber) 50%, #fff); opacity: .45; }
-.sd-float { position: absolute; will-change: transform; }
-.sd-float svg { display: block; filter: drop-shadow(0 6px 10px rgba(29, 37, 48, .10)); animation: sd-bob 7s ease-in-out infinite; }
-.sd-float--1 { left: 5%;  top: 18%; }  .sd-float--1 svg { transform: rotate(-24deg); }
-.sd-float--2 { right: 7%; top: 12%; }  .sd-float--2 svg { animation-delay: -2s; }
-.sd-float--3 { right: 20%; top: 52%; } .sd-float--3 svg { animation-delay: -4s; transform: rotate(14deg); }
-.sd-float--4 { left: 30%; top: 8%; }   .sd-float--4 svg { animation-delay: -1s; transform: rotate(28deg); }
-@keyframes sd-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -14px; } }
+.sd-blob--b { width: 460px; height: 460px; right: -120px; top: 40px; background: color-mix(in srgb, var(--c-amber) 50%, #fff); opacity: .26; }
 .sd-grad { background: linear-gradient(95deg, var(--c-blue), var(--c-teal) 70%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
 
 /* ---------- dải số liệu ---------- */
@@ -98,9 +93,8 @@ html.sd-on .sd-news:not(.is-in)::before { transform: scaleX(0); }
 html.sd-on:not(.sd-run) [data-sd]:not(.is-in) { animation: sd-safe 0s 3.5s forwards; }
 @keyframes sd-safe { to { opacity: 1; transform: none; } }
 
-@media (max-width: 900px) { .sd-float--3, .sd-float--4 { display: none; } .sd-blob { filter: blur(50px); } .sd-stats { margin-top: 0; padding-top: var(--s-5); } }
+@media (max-width: 900px) { .sd-blob { filter: blur(50px); } .sd-stats { margin-top: 0; padding-top: var(--s-5); } }
 @media (prefers-reduced-motion: reduce) {
-  .sd-float svg { animation: none; }
   html.sd-on [data-sd] { opacity: 1 !important; transform: none !important; transition: none; animation: none; }
   .sd-card, .sd-ico { transition: none; } .sd-card:hover { transform: none; }
   .sd-progress { display: none; }
