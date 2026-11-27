@@ -177,3 +177,5 @@ nav.adm-pt { flex-wrap: wrap; row-gap: 10px; }
 .tb-state.moi { background: #17615c; color: #fff; }
 .tb-state.cu { background: var(--p-surface); color: var(--p-muted); font-weight: 500; }
 .tb-page-list li.tb-unread .tb-time { color: #17615c; font-weight: 600; }
+
+nav.adm-pt { margin: 14px 0; }

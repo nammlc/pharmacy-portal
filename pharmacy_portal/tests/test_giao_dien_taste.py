@@ -108,11 +108,12 @@ class PhanConLaiVaAdmin(Co):
     def test_interaction_table_is_sorted_by_severity_and_keeps_text_labels(self):
         def tao():
             from app import db
-            from app.models.models import Thuoc, TuongTacThuoc
-            a, b, c = Thuoc(ten_thuoc="Warfarin"), Thuoc(ten_thuoc="Aspirin"), Thuoc(ten_thuoc="Ibuprofen")
+            from app.models.models import HoatChat, TuongTacHoatChat
+            a, b, c = HoatChat(ten_hoat_chat="Warfarin"), HoatChat(ten_hoat_chat="Aspirin"), HoatChat(ten_hoat_chat="Ibuprofen")
             db.session.add_all([a, b, c]); db.session.flush()
             for y, m in ((b.id, "nhe"), (c.id, "chong_chi_dinh")):
-                db.session.add(TuongTacThuoc(thuoc_a_id=a.id, thuoc_b_id=y, muc_do=m, hau_qua_lam_sang="x", xu_tri="y"))
+                x, z = TuongTacHoatChat.sap_xep(a.id, y)
+                db.session.add(TuongTacHoatChat(hoat_chat_a_id=x, hoat_chat_b_id=z, muc_do=m, hau_qua_lam_sang="x", xu_tri="y"))
             db.session.commit()
         self.q(tao)
         h = self.trang("/tra-cuu-tuong-tac-thuoc/?q=Warfarin")

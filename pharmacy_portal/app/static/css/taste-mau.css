@@ -156,3 +156,8 @@
   .tk-search input { font-size: 15px; }
   .tk-search .tk-btn { padding: 0 14px; }
 }
+
+/* Tra cứu tương tác: khi gõ tên biệt dược, nhắc biệt dược đó chứa những hoạt chất nào */
+.ttt-thuoc-khop { margin: 0 0 18px; padding: 12px 18px; border-radius: var(--r-md); font-size: 14px; line-height: 1.6;
+  background: color-mix(in srgb, var(--pc, var(--c-rose)) 9%, #fff); border: 1px solid color-mix(in srgb, var(--pc, var(--c-rose)) 25%, transparent); }
+.ttt-thuoc-khop p { margin: 2px 0; }

@@ -157,14 +157,15 @@ class TuongHopTuongKyForm(FlaskForm):
     submit = SubmitField("Lưu")
 
 
-class TuongTacThuocForm(FlaskForm):
-    thuoc_a_id = SelectField("Thuốc A", coerce=int, validators=[DataRequired()])
-    thuoc_b_id = SelectField("Thuốc B", coerce=int, validators=[DataRequired()])
+class TuongTacHoatChatForm(FlaskForm):
+    """Tương tác giữa 2 HOẠT CHẤT. Việc chống trùng cặp (A,B)/(B,A) nằm ở app/utils/tuong_tac_hc.py."""
+    hoat_chat_a_id = SelectField("Hoạt chất thứ nhất", coerce=int, validators=[DataRequired(message="Hãy chọn hoạt chất.")])
+    hoat_chat_b_id = SelectField("Hoạt chất thứ hai", coerce=int, validators=[DataRequired(message="Hãy chọn hoạt chất.")])
     muc_do = SelectField(
         "Mức độ",
         choices=[
             ("nhe", "Nhẹ"), ("trung_binh", "Trung bình"),
-            ("nang", "Nặng"), ("chong_chi_dinh", "Chống chỉ định"),
+            ("nang", "Nghiêm trọng"), ("chong_chi_dinh", "Chống chỉ định"),
         ],
         validators=[DataRequired()],
     )
