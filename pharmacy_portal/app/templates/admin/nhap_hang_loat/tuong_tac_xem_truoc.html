@@ -178,7 +178,7 @@
   {% endif %}
 
   {# ── 5. Toàn bộ các dòng ── #}
-  <section class="ttx-sec">
+  <section class="ttx-sec" id="tt-dong-sec" data-nhom="{{ ui.nhom_dong or '' }}" data-trang="{{ ui.trang_dong or 1 }}">
     <h2>Chi tiết từng dòng</h2>
     <div class="ttx-loc" id="tt-loc">
       <button type="button" class="ttx-chip on" data-nhom="">Tất cả</button>
@@ -187,6 +187,7 @@
       <button type="button" class="ttx-chip" data-nhom="trung">Trùng / xung đột</button>
       <button type="button" class="ttx-chip" data-nhom="can">Cần xem (thiếu mức độ, lỗi)</button>
     </div>
+    <div class="ttx-pager" id="tt-dong-pager-top"></div>
     <div class="adm-table-wrap"><table class="adm-table" id="tt-dong">
       <thead><tr><th style="width:64px;">Dòng</th><th>Hoạt chất 1</th><th>Hoạt chất 2</th><th style="width:130px;">Mức độ</th><th style="width:34%;">Kết quả</th></tr></thead>
       <tbody>
@@ -210,6 +211,9 @@
       {% endfor %}
       </tbody>
     </table></div>
+    <div class="ttx-pager" id="tt-dong-pager"></div>
+    <input type="hidden" name="nhom_dong" id="tt-in-nhom-dong" value="{{ ui.nhom_dong or '' }}">
+    <input type="hidden" name="trang_dong" id="tt-in-trang-dong" value="{{ ui.trang_dong or 1 }}">
   </section>
 
   <div class="ttx-bar">
@@ -273,6 +277,8 @@
 .ttx-gy:hover em { color:#e8efee; }
 .ttx-src { padding:1px 7px; border-radius:999px; background:#f1eee6; } .ttx-src--db { background:#e3f1ef; color:#17615c !important; font-weight:600; }
 .ttx-pager { margin-top:12px; }
+#tt-dong-sec { scroll-margin-top:76px; }
+#tt-dong-pager-top { margin:0 0 10px; }
 .ttx-pager .adm-pt { margin:0; }
 </style>
 <script>
@@ -362,16 +368,62 @@
   f.addEventListener('change', function (e) { if (!e.target.closest('#tt-loc')) danhDauCu(); });
   f.addEventListener('input', function (e) { if (e.target.classList.contains('tt-dich')) danhDauCu(); });
 
-  // Lọc bảng chi tiết theo nhóm
-  var loc = document.getElementById('tt-loc'), dong = document.querySelectorAll('#tt-dong tbody tr');
+  // Chi tiết từng dòng: lọc theo nhóm + phân trang (các hàng ẩn không có ô nhập nên không ảnh hưởng form)
+  var secD = document.getElementById('tt-dong-sec'), loc = document.getElementById('tt-loc'),
+      dong = [].slice.call(document.querySelectorAll('#tt-dong tbody tr')),
+      pagers = [document.getElementById('tt-dong-pager-top'), document.getElementById('tt-dong-pager')],
+      inNhomD = document.getElementById('tt-in-nhom-dong'), inTrangD = document.getElementById('tt-in-trang-dong'),
+      PER_D = 25, sd = { nhom: secD.dataset.nhom || '', trang: parseInt(secD.dataset.trang, 10) || 1 };
+
+  function dungNav(box, tong, trang, per) {
+    box.innerHTML = '';
+    if (!tong) { var p0 = document.createElement('p'); p0.className = 'ttx-sub'; p0.textContent = 'Không có dòng nào ở nhóm này.'; box.appendChild(p0); return; }
+    var soTrang = Math.ceil(tong / per), tu = (trang - 1) * per, den = Math.min(tu + per, tong);
+    var nav = document.createElement('nav'); nav.className = 'adm-pt'; nav.setAttribute('aria-label', 'Phân trang chi tiết từng dòng');
+    var info = document.createElement('span'); info.className = 'adm-pt-info';
+    info.textContent = 'Hiển thị ' + (tu + 1) + '–' + den + ' / ' + tong + ' dòng';
+    nav.appendChild(info);
+    if (soTrang > 1) {
+      var btns = document.createElement('div'); btns.className = 'adm-pt-btns';
+      var nut = function (txt, toi, cls, label) {
+        var b = document.createElement(toi ? 'button' : 'span'); b.className = 'adm-pt-btn ' + (cls || ''); b.textContent = txt;
+        if (label) b.setAttribute('aria-label', label);
+        if (toi) { b.type = 'button'; b.addEventListener('click', function () { sd.trang = toi; veDong(true); }); }
+        btns.appendChild(b); return b;
+      };
+      if (trang > 1) nut('‹', trang - 1, '', 'Trang trước'); else nut('‹', 0, 'adm-pt-dis');
+      var truoc = 0;
+      for (var p = 1; p <= soTrang; p++) {
+        if (!(p === 1 || p === soTrang || Math.abs(p - trang) <= 1)) continue;
+        if (truoc && p - truoc > 1) { var e = document.createElement('span'); e.className = 'adm-pt-ell'; e.textContent = '…'; btns.appendChild(e); }
+        if (p === trang) nut(String(p), 0, 'adm-pt-cur').setAttribute('aria-current', 'page'); else nut(String(p), p, '', 'Trang ' + p);
+        truoc = p;
+      }
+      if (trang < soTrang) nut('›', trang + 1, '', 'Trang sau'); else nut('›', 0, 'adm-pt-dis');
+      nav.appendChild(btns);
+    }
+    box.appendChild(nav);
+  }
+
+  function veDong(cuon) {
+    var ds = dong.filter(function (tr) { return !sd.nhom || tr.dataset.nhom === sd.nhom; });
+    var soTrang = Math.max(1, Math.ceil(ds.length / PER_D));
+    sd.trang = Math.min(Math.max(sd.trang, 1), soTrang);
+    var tu = (sd.trang - 1) * PER_D;
+    dong.forEach(function (tr) { tr.hidden = true; });
+    ds.slice(tu, tu + PER_D).forEach(function (tr) { tr.hidden = false; });
+    loc.querySelectorAll('.ttx-chip').forEach(function (x) { x.classList.toggle('on', (x.dataset.nhom || '') === sd.nhom); });
+    inNhomD.value = sd.nhom; inTrangD.value = sd.trang;
+    pagers.forEach(function (box) { dungNav(box, ds.length, sd.trang, PER_D); });
+    if (cuon) secD.scrollIntoView({ block: 'start' });
+  }
+
   loc.querySelectorAll('.ttx-chip').forEach(function (b) {
-    var n = b.dataset.nhom ? document.querySelectorAll('#tt-dong tbody tr[data-nhom="' + b.dataset.nhom + '"]').length : dong.length;
+    var n = b.dataset.nhom ? dong.filter(function (tr) { return tr.dataset.nhom === b.dataset.nhom; }).length : dong.length;
     b.textContent += ' (' + n + ')';
-    b.addEventListener('click', function () {
-      loc.querySelectorAll('.ttx-chip').forEach(function (x) { x.classList.toggle('on', x === b); });
-      dong.forEach(function (tr) { tr.hidden = !!b.dataset.nhom && tr.dataset.nhom !== b.dataset.nhom; });
-    });
+    b.addEventListener('click', function () { sd.nhom = b.dataset.nhom || ''; sd.trang = 1; veDong(false); });
   });
+  veDong(false);
 })();
 </script>
 {% endblock %}

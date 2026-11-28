@@ -443,7 +443,9 @@ def xem_truoc_tuong_tac():
     nhom_giong = {k: muc_giong(d) for k, d in diem_max.items()}
     ui = {"tab": request.form.get("tab_ten") if request.method == "POST" else None,
           "trang": request.form.get("trang_ten", type=int) if request.method == "POST" else None,
-          "muc": request.form.get("muc_giong") if request.method == "POST" else None}
+          "muc": request.form.get("muc_giong") if request.method == "POST" else None,
+          "nhom_dong": request.form.get("nhom_dong", "") if request.method == "POST" else "",
+          "trang_dong": request.form.get("trang_dong", type=int) if request.method == "POST" else None}
     ten_db = {v[1] for v in hc_hien_co.values()}                 # để đánh dấu gợi ý nào là hoạt chất ĐÃ CÓ trong CSDL, gợi ý nào chỉ là tên khác trong file
     ten_khop = sorted(((t.ten, hc_hien_co[k][1]) for k, t in kh.ten_file.items() if k in hc_hien_co), key=lambda x: x[0].lower())
     chon_xd = {}
