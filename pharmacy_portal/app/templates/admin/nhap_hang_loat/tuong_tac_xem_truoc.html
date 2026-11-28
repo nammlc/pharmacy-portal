@@ -92,75 +92,30 @@
   </section>
   {% endif %}
 
-  {# ── 4. Tên hoạt chất chưa có trong hệ thống: chia TAB + phân trang + độ giống % ── #}
+  {# ── 4. Hoạt chất chưa có trong hệ thống: chỉ khớp tên GIỐNG HỆT, còn lại tự thêm mới ── #}
   {% if ten_moi %}
-  {% set tab_mac_dinh = 'giong' if so_tab.giong else ('la' if so_tab.la else 'thuong') %}
-  <section class="ttx-sec" id="tt-ten-sec" data-tab="{{ ui.tab or tab_mac_dinh }}" data-trang="{{ ui.trang or 1 }}" data-muc="{{ ui.muc or '' }}">
-    <h2>Hoạt chất chưa có trong hệ thống ({{ ten_moi|length }})</h2>
-    <p class="ttx-note">
-      Hệ thống đã kiểm tra từng hoạt chất trong file với {{ so_hien_co }} hoạt chất hiện có: <strong>{{ ten_khop|length }}</strong> đã có (dùng luôn),
-      <strong>{{ ten_moi|length }}</strong> chưa có. Các tên chưa có sẽ được <strong>tự thêm vào cơ sở dữ liệu</strong> khi bạn bấm «Xác nhận nhập».
-      Nếu một tên thực chất là hoạt chất đã có (viết khác, sai chính tả, kèm hàm lượng), hãy xem tab <strong>Gần giống</strong> và chọn «Ghép vào…» để không sinh ra bản trùng.
-      Chỉ những tên thực sự dùng trong các cặp được nhập mới được tạo.
-    </p>
-
-    <div class="ttx-tabs" role="tablist" aria-label="Nhóm hoạt chất chưa có">
-      <button type="button" role="tab" class="ttx-tab" data-tab="giong">Gần giống tên có sẵn <b>{{ so_tab.giong }}</b></button>
-      <button type="button" role="tab" class="ttx-tab" data-tab="la">Thuốc phối hợp / có ngoặc <b>{{ so_tab.la }}</b></button>
-      <button type="button" role="tab" class="ttx-tab" data-tab="thuong">Tên thông thường <b>{{ so_tab.thuong }}</b></button>
-      <button type="button" role="tab" class="ttx-tab" data-tab="all">Tất cả <b>{{ ten_moi|length }}</b></button>
-    </div>
-
-    <div class="ttx-sub-bar" id="tt-muc-bar" hidden>
-      <span class="ttx-sub-bar__l">Độ giống:</span>
-      <button type="button" class="ttx-chip" data-muc="">Mọi mức</button>
-      <button type="button" class="ttx-chip" data-muc="cao"><i class="ttx-dot ttx-dot--cao"></i>Rất giống ≥ 90%</button>
-      <button type="button" class="ttx-chip" data-muc="kha"><i class="ttx-dot ttx-dot--kha"></i>Giống 80–89%</button>
-      <button type="button" class="ttx-chip" data-muc="thap"><i class="ttx-dot ttx-dot--thap"></i>Hơi giống &lt; 80%</button>
-    </div>
-
-    <div class="adm-table-wrap"><table class="adm-table ttx-ten-bang" id="tt-ten-bang" role="tabpanel">
-      <thead><tr><th style="width:27%;">Tên trong file</th><th>Gần giống <span class="ttx-hint">(% giống · «có sẵn» = hoạt chất đã có trong hệ thống, «trong file» = tên khác trong file này)</span></th><th style="width:34%;">Cách xử lý</th></tr></thead>
-      <tbody>
-      {% for t in ten_moi %}
-      {% set i = loop.index0 %}
-      {% set q = qd.get(t.khoa, {}) %}
-      <tr data-tab="{{ tab_cua_ten[t.khoa] }}" data-muc="{{ nhom_giong[t.khoa] }}">
-        <td>
-          <input type="hidden" name="ten_khoa" value="{{ t.khoa }}">
-          <strong>{{ t.ten }}</strong>
-          <div class="ttx-sub">{{ t.so_dong }} lần trong file{% if t.cac_dang|length > 1 %} · gộp từ: {{ t.cac_dang.keys()|join(' | ') }}{% endif %}</div>
-          {% for l in t.la %}<span class="ttx-tag">{{ l }}</span>{% endfor %}
-        </td>
-        <td>
-          {% if goi_y[t.khoa] %}
-          <div class="ttx-goiy">
-            {% for g in goi_y[t.khoa] %}
-            {% set m = 'cao' if g[1] >= 90 else ('kha' if g[1] >= 80 else 'thap') %}
-            <button type="button" class="ttx-chip ttx-gy" data-i="{{ i }}" data-v="{{ g[0] }}" title="{{ 'Tên này bắt đầu bằng tên trong file' if g[2] else 'Gần giống về cách viết' }}">
-              <span class="ttx-gy__t">{{ g[0] }}</span><b class="ttx-pct ttx-pct--{{ m }}">{{ g[1] }}%</b>{% if g[2] %}<em>{{ {'hamluong': 'kèm hàm lượng', 'phoihop': 'thuốc phối hợp', 'ngoac': 'có ghi chú', 'khac': 'tên dài hơn'}[g[2]] }}</em>{% endif %}<em class="ttx-src {{ 'ttx-src--db' if g[0] in ten_db else '' }}">{{ 'có sẵn' if g[0] in ten_db else 'trong file' }}</em>
-            </button>
-            {% endfor %}
-          </div>
-          {% else %}<span class="ttx-sub">—</span>{% endif %}
-        </td>
-        <td>
-          <select name="hd_{{ i }}" class="adm-select tt-hd" data-i="{{ i }}">
-            <option value="tao" {{ 'selected' if q.get('hanh_dong', 'tao') == 'tao' }}>Thêm vào hệ thống (mới)</option>
-            <option value="ghep" {{ 'selected' if q.get('hanh_dong') == 'ghep' }}>Ghép vào hoạt chất khác…</option>
-            <option value="bo" {{ 'selected' if q.get('hanh_dong') == 'bo' }}>Bỏ các dòng có tên này</option>
-          </select>
-          <input type="text" name="dich_{{ i }}" list="tt-ds" class="tt-dich" data-i="{{ i }}" value="{{ q.get('dich', '') }}" placeholder="Gõ tên hoạt chất để ghép vào" autocomplete="off">
-        </td>
-      </tr>
-      {% endfor %}
-      </tbody>
-    </table></div>
-    <div class="ttx-pager" id="tt-pager"></div>
-    <input type="hidden" name="tab_ten" id="tt-in-tab" value="{{ ui.tab or tab_mac_dinh }}">
-    <input type="hidden" name="trang_ten" id="tt-in-trang" value="{{ ui.trang or 1 }}">
-    <input type="hidden" name="muc_giong" id="tt-in-muc" value="{{ ui.muc or '' }}">
-    <datalist id="tt-ds">{% for n in ds_ten_co_san %}<option value="{{ n }}">{% endfor %}</datalist>
+  <section class="ttx-sec">
+    <details class="ttx-khop">
+      <summary>Hoạt chất chưa có — sẽ tự thêm mới khi nhập ({{ ten_moi|length }})</summary>
+      <p class="ttx-note">
+        Hệ thống chỉ coi là «đã có» khi tên <strong>giống hệt</strong> hoạt chất đang có ({{ so_hien_co }} hoạt chất; không phân biệt hoa/thường, dấu và khoảng trắng thừa).
+        Tên nào khác dù chỉ một chữ sẽ được <strong>thêm mới</strong> vào cơ sở dữ liệu khi bạn bấm «Xác nhận nhập» — hệ thống không tự đoán hay ghép.
+        Nếu thấy tên sai chính tả hoặc bị tách chữ, hãy sửa file Excel rồi tải lại.
+        Chỉ những tên thực sự dùng trong các cặp được nhập mới được tạo.
+      </p>
+      <div class="adm-table-wrap ttx-cuon"><table class="adm-table">
+        <thead><tr><th>Tên trong file</th><th style="width:130px;">Số lần dùng</th><th style="width:34%;">Lưu ý</th></tr></thead>
+        <tbody>
+        {% for t in ten_moi %}
+        <tr>
+          <td><strong>{{ t.ten }}</strong>{% if t.cac_dang|length > 1 %}<div class="ttx-sub">gộp từ: {{ t.cac_dang.keys()|join(' | ') }}</div>{% endif %}</td>
+          <td>{{ t.so_dong }}</td>
+          <td>{% for l in t.la %}<span class="ttx-tag">{{ l }}</span>{% endfor %}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+    </details>
   </section>
   {% endif %}
 
@@ -242,11 +197,7 @@
 .ttx-ung em { display:block; font-style:normal; font-size:12.5px; color:var(--text-muted); margin-top:2px; }
 .ttx-khop > summary { cursor: pointer; font-weight: 600; font-size: 15px; padding: 6px 0; margin-bottom: 10px; }
 .ttx-tag { display:inline-block; margin:4px 6px 0 0; padding:2px 8px; border-radius:999px; background:#fbf0d9; color:#6b4a0f; font-size:11.5px; }
-.ttx-ten-bang .adm-select { width:auto; min-width:210px; } .tt-dich { width:100%; margin-top:8px; }
-.tt-dich[hidden] { display:none; }
 .ttx-md { width:100%; min-width:200px; font-size:14px; text-overflow:ellipsis; }
-.ttx-ten-bang .adm-select, .tt-dich { font-size:14px; }
-.tt-dich { box-sizing:border-box; min-height:40px; padding:8px 10px; text-overflow:ellipsis; }
 .ttx-chip { border:1px solid var(--line-200); background:#fff; border-radius:999px; padding:4px 12px; font-size:12.5px; cursor:pointer; margin:2px 4px 2px 0; }
 .ttx-chip.on, .ttx-chip:hover { background:#17615c; color:#fff; border-color:#17615c; }
 .ttx-loc { margin-bottom:10px; }
@@ -255,31 +206,8 @@
 .ttx-bar { position:sticky; bottom:0; display:flex; gap:10px; justify-content:flex-end; align-items:center; flex-wrap:wrap;
   padding:14px 0; background:linear-gradient(to top, var(--paper-0,#f3f1ec) 70%, transparent); }
 .ttx-bar .ttx-sub { margin:0 auto 0 0; color:#6b4a0f; }
-/* tab + lọc độ giống + phân trang cho danh sách tên chưa có */
-.ttx-tabs { display:flex; flex-wrap:wrap; gap:6px; border-bottom:1px solid var(--line-200,#ddd8cc); margin-bottom:12px; }
-.ttx-tab { display:inline-flex; align-items:center; gap:8px; padding:10px 16px; border:0; border-bottom:3px solid transparent; margin-bottom:-1px; background:transparent; font:inherit; font-size:14.5px; color:var(--text-muted); cursor:pointer; border-radius:8px 8px 0 0; }
-.ttx-tab b { font-weight:600; font-size:12.5px; padding:2px 8px; border-radius:999px; background:#ece8df; color:#3b4551; }
-.ttx-tab:hover { background:#f1eee6; color:var(--text,#1d2530); }
-.ttx-tab[aria-selected="true"] { color:var(--text,#1d2530); font-weight:600; border-bottom-color:#17615c; }
-.ttx-tab[aria-selected="true"] b { background:#17615c; color:#fff; }
-.ttx-tab:focus-visible { outline:2px solid #17615c; outline-offset:-2px; }
-.ttx-sub-bar { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:12px; }
-.ttx-sub-bar[hidden] { display:none; }
-.ttx-sub-bar__l { font-size:13px; color:var(--text-muted); margin-right:4px; }
-.ttx-dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:7px; }
-.ttx-dot--cao, .ttx-pct--cao { background:#cfe8d3; color:#1f5a2c; } .ttx-dot--cao { background:#3f9a52; }
-.ttx-dot--kha, .ttx-pct--kha { background:#f6e2b5; color:#6b4a0f; } .ttx-dot--kha { background:#d98a1f; }
-.ttx-dot--thap, .ttx-pct--thap { background:#dbe5ee; color:#2c5877; } .ttx-dot--thap { background:#6b8fae; }
-.ttx-hint { font-weight:400; font-size:12px; color:var(--text-muted); }
-.ttx-goiy { display:flex; flex-wrap:wrap; gap:6px; }
-.ttx-gy { display:inline-flex; align-items:center; gap:8px; margin:0; padding:5px 6px 5px 12px; border-radius:999px; text-align:left; }
-.ttx-gy__t { font-size:13px; }
-.ttx-pct { font-size:12px; font-weight:700; padding:2px 8px; border-radius:999px; font-variant-numeric:tabular-nums; }
-.ttx-gy:hover .ttx-pct, .ttx-chip.on .ttx-pct { background:#fff; }
-.ttx-gy em { font-style:normal; font-size:11.5px; color:var(--text-muted); padding-right:6px; }
-.ttx-gy:hover em { color:#e8efee; }
-.ttx-src { padding:1px 7px; border-radius:999px; background:#f1eee6; } .ttx-src--db { background:#e3f1ef; color:#17615c !important; font-weight:600; }
 .ttx-pager { margin-top:12px; }
+.ttx-cuon { max-height:380px; overflow:auto; }
 #tt-dong-sec { scroll-margin-top:76px; }
 #tt-dong-pager-top { margin:0 0 10px; }
 .ttx-pager .adm-pt { margin:0; }
@@ -288,90 +216,9 @@
 (function () {
   var f = document.getElementById('tt-xt'), ok = document.getElementById('tt-ok'), cu = document.getElementById('tt-cu');
 
-  // Tab + lọc độ giống + phân trang cho danh sách tên chưa có (hàng bị ẩn VẪN nằm trong form nên lựa chọn không mất khi chuyển tab/trang)
-  var sec = document.getElementById('tt-ten-sec');
-  if (sec) {
-    var PER = 15, bang = document.getElementById('tt-ten-bang'), rows = [].slice.call(bang.querySelectorAll('tbody tr'));
-    var tabs = [].slice.call(sec.querySelectorAll('.ttx-tab')), mucBar = document.getElementById('tt-muc-bar'), pager = document.getElementById('tt-pager');
-    var st = { tab: sec.dataset.tab || 'all', muc: sec.dataset.muc || '', trang: parseInt(sec.dataset.trang, 10) || 1 };
-    var inTab = document.getElementById('tt-in-tab'), inMuc = document.getElementById('tt-in-muc'), inTrang = document.getElementById('tt-in-trang');
-
-    function loc() {
-      return rows.filter(function (r) {
-        if (st.tab !== 'all' && r.dataset.tab !== st.tab) return false;
-        if (st.muc && r.dataset.muc !== st.muc) return false;
-        return true;
-      });
-    }
-    function ve() {
-      var ds = loc(), tong = ds.length, soTrang = Math.max(1, Math.ceil(tong / PER));
-      if (st.trang > soTrang) st.trang = soTrang;
-      if (st.trang < 1) st.trang = 1;
-      var tu = (st.trang - 1) * PER, den = tu + PER;
-      rows.forEach(function (r) { r.hidden = true; });
-      ds.slice(tu, den).forEach(function (r) { r.hidden = false; });
-      tabs.forEach(function (b) { var on = b.dataset.tab === st.tab; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
-      var coMuc = st.tab === 'giong' || st.tab === 'all';
-      mucBar.hidden = !coMuc;
-      mucBar.querySelectorAll('.ttx-chip').forEach(function (c) { c.classList.toggle('on', c.dataset.muc === st.muc); });
-      inTab.value = st.tab; inMuc.value = st.muc; inTrang.value = st.trang;
-      pager.innerHTML = '';
-      if (!tong) { var p0 = document.createElement('p'); p0.className = 'ttx-sub'; p0.textContent = 'Không có hoạt chất nào ở mục này.'; pager.appendChild(p0); return; }
-      var nav = document.createElement('nav'); nav.className = 'adm-pt'; nav.setAttribute('aria-label', 'Phân trang hoạt chất');
-      var info = document.createElement('span'); info.className = 'adm-pt-info'; info.textContent = 'Hiển thị ' + (tu + 1) + '–' + Math.min(den, tong) + ' / ' + tong + ' hoạt chất';
-      nav.appendChild(info);
-      if (soTrang > 1) {
-        var box = document.createElement('div'); box.className = 'adm-pt-btns';
-        function nut(txt, trang, cls, label) {
-          var b = document.createElement(trang ? 'button' : 'span'); b.className = 'adm-pt-btn ' + (cls || ''); b.textContent = txt;
-          if (label) b.setAttribute('aria-label', label);
-          if (trang) { b.type = 'button'; b.addEventListener('click', function () { st.trang = trang; ve(); bang.scrollIntoView({ block: 'nearest' }); }); }
-          box.appendChild(b); return b;
-        }
-        if (st.trang > 1) nut('‹', st.trang - 1, '', 'Trang trước'); else nut('‹', 0, 'adm-pt-dis');
-        var hien = [];
-        for (var p = 1; p <= soTrang; p++) if (p === 1 || p === soTrang || Math.abs(p - st.trang) <= 1) hien.push(p);
-        var truoc = 0;
-        hien.forEach(function (p) {
-          if (truoc && p - truoc > 1) { var e = document.createElement('span'); e.className = 'adm-pt-ell'; e.textContent = '…'; box.appendChild(e); }
-          if (p === st.trang) { var c = nut(String(p), 0, 'adm-pt-cur'); c.setAttribute('aria-current', 'page'); } else nut(String(p), p);
-          truoc = p;
-        });
-        if (st.trang < soTrang) nut('›', st.trang + 1, '', 'Trang sau'); else nut('›', 0, 'adm-pt-dis');
-        nav.appendChild(box);
-      }
-      pager.appendChild(nav);
-    }
-    tabs.forEach(function (b, k) {
-      b.addEventListener('click', function () { st.tab = b.dataset.tab; st.trang = 1; if (st.tab === 'la' || st.tab === 'thuong') st.muc = ''; ve(); });
-      b.addEventListener('keydown', function (e) {
-        var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return;
-        var n = tabs[(k + d + tabs.length) % tabs.length]; n.focus(); n.click(); e.preventDefault();
-      });
-    });
-    mucBar.querySelectorAll('.ttx-chip').forEach(function (c) { c.addEventListener('click', function () { st.muc = c.dataset.muc; st.trang = 1; ve(); }); });
-    ve();
-  }
-
-  // Ô "ghép vào" chỉ hiện khi chọn Ghép
-  function veDich(sel) {
-    var i = sel.dataset.i, inp = f.querySelector('.tt-dich[data-i="' + i + '"]');
-    if (inp) inp.hidden = sel.value !== 'ghep';
-  }
-  function tenDay(inp) { inp.title = inp.value; }
-  f.querySelectorAll('.tt-dich').forEach(function (inp) { tenDay(inp); inp.addEventListener('input', function () { tenDay(inp); }); });
-  f.querySelectorAll('.tt-hd').forEach(function (s) { veDich(s); s.addEventListener('change', function () { veDich(s); }); });
-  f.querySelectorAll('.ttx-gy').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var i = b.dataset.i, s = f.querySelector('.tt-hd[data-i="' + i + '"]'), inp = f.querySelector('.tt-dich[data-i="' + i + '"]');
-      s.value = 'ghep'; inp.value = b.dataset.v; tenDay(inp); veDich(s); danhDauCu();
-    });
-  });
-
   // Đổi lựa chọn -> bắt buộc "Cập nhật xem trước" trước khi nhập (vì ghép tên có thể làm đổi kết quả trùng)
   function danhDauCu() { if (ok) ok.disabled = true; if (cu) cu.hidden = false; }
   f.addEventListener('change', function (e) { if (!e.target.closest('#tt-loc')) danhDauCu(); });
-  f.addEventListener('input', function (e) { if (e.target.classList.contains('tt-dich')) danhDauCu(); });
 
   // Chi tiết từng dòng: lọc theo nhóm + phân trang (các hàng ẩn không có ô nhập nên không ảnh hưởng form)
   var secD = document.getElementById('tt-dong-sec'), loc = document.getElementById('tt-loc'),
