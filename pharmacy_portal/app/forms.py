@@ -219,10 +219,9 @@ class BaiVietForm(FlaskForm):
         "Mức độ ưu tiên hiển thị (trang chủ Bài viết)",
         choices=[
             ("", "Không ưu tiên"),
-            ("1", "Mức 1 — cao nhất (slide đầu tiên)"),
-            ("2", "Mức 2"),
-            ("3", "Mức 3"),
-            ("4", "Mức 4"),
+            ("1", "Mức 1 — slide thứ nhất (cao nhất)"),
+            ("2", "Mức 2 — slide thứ hai"),
+            ("3", "Mức 3 — slide thứ ba"),
         ],
         validators=[Optional()],
     )

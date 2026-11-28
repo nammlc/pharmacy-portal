@@ -131,6 +131,14 @@ class MucDoThieu(unittest.TestCase):
         self.assertEqual(kh.ket_qua[0].trang_thai, nt.THIEU_MUC_DO)
 
 
+class GoiY(unittest.TestCase):
+    def test_goi_y_ten_csdl_bat_dau_bang_ten_trong_file_va_ten_go_sai(self):
+        uv = {nt.khoa_ten(t): t for t in ["Allopurinol 100mg", "Allopurinol 300MG", "Ciprofloxacin", "Amlodipine 5mg"]}
+        self.assertEqual(nt.goi_y_ghep(nt.khoa_ten("Allopurinol"), uv), ["Allopurinol 100mg", "Allopurinol 300MG"])
+        self.assertEqual(nt.goi_y_ghep(nt.khoa_ten("Ciprofoxacin"), uv), ["Ciprofloxacin"])     # gõ sai chính tả
+        self.assertEqual(nt.goi_y_ghep(nt.khoa_ten("Warfarin"), uv), [])
+
+
 class BoQuaTen(unittest.TestCase):
     def test_chon_bo_mot_hoat_chat_thi_bo_cac_dong_co_ten_do(self):
         qd = {nt.khoa_ten("A"): {"hanh_dong": "bo"}}

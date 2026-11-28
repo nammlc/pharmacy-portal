@@ -252,18 +252,25 @@ def gom_ten(dongs: list[DongNhap]) -> dict[str, TenFile]:
     return ket
 
 
-def goi_y_ghep(khoa: str, ung_vien: dict[str, str], toi_da: int = 3, nguong: float = 0.86) -> list[str]:
-    """Gợi ý tên 'gần giống' để người nhập cân nhắc ghép (bắt lỗi chính tả / lỗi ngắt dòng).
-    ung_vien: khoá -> tên hiển thị. Chỉ so các tên cùng 3 ký tự đầu và độ dài gần nhau để chạy nhanh."""
-    kq = []
+def goi_y_ghep(khoa: str, ung_vien: dict[str, str], toi_da: int = 5, nguong: float = 0.86) -> list[str]:
+    """Gợi ý hoạt chất đang có để người nhập cân nhắc ghép (không tự ghép):
+      1) tên trong CSDL BẮT ĐẦU bằng tên trong file (CSDL thường ghi kèm hàm lượng: 'allopurinol' -> 'Allopurinol 100mg');
+      2) tên gần giống (bắt lỗi chính tả / lỗi ngắt dòng), chỉ so các tên cùng 3 ký tự đầu và độ dài gần nhau để chạy nhanh.
+    ung_vien: khoá -> tên hiển thị."""
+    tien_to, gan = [], []
     for k, ten in ung_vien.items():
-        if k == khoa or k[:3] != khoa[:3] or abs(len(k) - len(khoa)) > 6:
+        if k == khoa:
+            continue
+        if k.startswith(khoa + " ") or k.startswith(khoa + "/") or k.startswith(khoa + "("):
+            tien_to.append(ten)
+            continue
+        if k[:3] != khoa[:3] or abs(len(k) - len(khoa)) > 6:
             continue
         r = difflib.SequenceMatcher(None, khoa, k).ratio()
         if r >= nguong:
-            kq.append((r, ten))
-    kq.sort(key=lambda x: -x[0])
-    return [t for _, t in kq[:toi_da]]
+            gan.append((r, ten))
+    gan.sort(key=lambda x: -x[0])
+    return (sorted(tien_to, key=str.lower) + [t for _, t in gan])[:toi_da]
 
 
 # ---------------------------------------------------------------------------

@@ -101,9 +101,30 @@ class PhanConLaiVaAdmin(Co):
         self.assertIn('tk-detail"', h); self.assertIn("Nhà thuốc BV", h)
         self.assertIn('id="hoat-chat"', h)
 
-    def test_articles_have_no_autoplay_slideshow_and_no_overlay_on_photos(self):
+    def test_articles_have_a_three_slide_image_carousel_with_title_overlay_arrows_and_timer(self):
+        def tao():
+            from datetime import datetime
+            from app import db
+            from app.models.models import BaiViet, DanhMucBaiViet
+            dm = DanhMucBaiViet(ten="Thông báo", slug="thong-bao"); db.session.add(dm); db.session.flush()
+            for i in range(1, 6):          # 5 bài; chỉ mức 1-3 vào slide, mức 4 (dữ liệu cũ) bị bỏ qua
+                db.session.add(BaiViet(tieu_de=f"Bài số {i}", slug=f"bai-so-{i}", mo_ta_ngan="Tóm tắt", noi_dung="<h2>A</h2><p>x</p>",
+                                       trang_thai="da_xuat_ban", danh_muc_id=dm.id, do_uu_tien=i if i <= 4 else None,
+                                       ngay_xuat_ban=datetime.utcnow()))
+            db.session.commit()
+        self.q(tao)
         h = self.trang("/bai-viet/")
-        self.assertNotIn("bvSlideshow", h); self.assertNotIn("bv-slide-overlay", h)
+        self.assertIn("data-bvx-slider", h)
+        self.assertEqual(h.count('class="bvx-slide '), 3)                        # đúng 3 slide, không hơn
+        self.assertIn('aria-roledescription="carousel"', h)
+        self.assertIn('data-act="toggle"', h)                                    # có nút tạm dừng tự chuyển
+        self.assertNotIn("bvSlideshow", h)                                       # không dùng slideshow cũ
+        self.assertEqual(h.count('class="bvx-slide__cap"'), 3)                  # lớp phủ chứa tiêu đề ở mỗi slide
+        self.assertIn('data-act="prev"', h); self.assertIn('data-act="next"', h)  # 2 nút hai bên
+        self.assertEqual(h.count('class="bvx-dot '), 3)                         # thanh thời gian riêng cho từng bài
+        self.assertIn("Mới đăng", h)
+        d = self.trang("/bai-viet/bai-so-1")
+        self.assertIn('class="bvx-title"', d); self.assertIn("phút đọc", d); self.assertIn('id="bvx-body"', d)
 
     def test_interaction_table_is_sorted_by_severity_and_keeps_text_labels(self):
         def tao():
