@@ -235,19 +235,59 @@ class TenFile:
     la: list = field(default_factory=list)        # lý do cần xem lại (ly_do_ten_la)
 
 
-def gom_ten(dongs: list[DongNhap]) -> dict[str, TenFile]:
-    """Gom mọi tên hoạt chất trong file theo khoá so khớp (khác hoa/thường/khoảng trắng -> một tên)."""
+def khoa_gon(ten: str) -> str:
+    """Khoá 'dồn chữ': như khoa_ten nhưng bỏ MỌI khoảng trắng. Dùng để nhận ra các tên chỉ khác nhau ở chỗ bị
+    tách chữ (vd 'Pseudoephed rin' == 'Pseudoephedrin', 'Piperaquin/di hydroartemisinin' == '...dihydroartemisinin')."""
+    return re.sub(r"\s+", "", khoa_ten(ten))
+
+
+def ban_do_khoa(dongs: list[DongNhap], hc_hien_co: dict | None = None) -> dict[str, str]:
+    """Gom các tên chỉ khác nhau ở khoảng trắng (chữ bị tách) về MỘT khoá chính. Trả về {khoá dạng viết: khoá chính}
+    (chỉ chứa những khoá bị đổi).  Khoá chính là:
+      - khoá của hoạt chất ĐÃ CÓ trong CSDL nếu có (so ngay cả khi CSDL viết khác khoảng trắng);
+      - nếu không: dạng có ÍT khoảng trắng nhất (tách chữ chỉ làm THÊM khoảng trắng), rồi dạng xuất hiện nhiều nhất."""
+    hc_hien_co = hc_hien_co or {}
+    gon_db: dict[str, str] = {}
+    for k in hc_hien_co:
+        gon_db.setdefault(khoa_gon(k), k)
+    dem: dict[str, int] = {}
+    for d in dongs:
+        for ten in (d.ten_a, d.ten_b):
+            if ten:
+                k = khoa_ten(ten)
+                dem[k] = dem.get(k, 0) + 1
+    nhom: dict[str, list[str]] = {}
+    for k in dem:
+        nhom.setdefault(khoa_gon(k), []).append(k)
+    bd: dict[str, str] = {}
+    for g, ks in nhom.items():
+        co_db = next((k for k in ks if k in hc_hien_co), None) or gon_db.get(g)
+        if co_db is None and len(ks) == 1:
+            continue
+        chinh = co_db or min(ks, key=lambda k: (k.count(" "), -dem[k], k))
+        for k in ks:
+            if k != chinh:
+                bd[k] = chinh
+    return bd
+
+
+def gom_ten(dongs: list[DongNhap], hc_hien_co: dict | None = None) -> dict[str, TenFile]:
+    """Gom mọi tên hoạt chất trong file theo khoá so khớp (khác hoa/thường/khoảng trắng/chữ bị tách -> một tên)."""
+    bd = ban_do_khoa(dongs, hc_hien_co)
     ket: dict[str, TenFile] = {}
     for d in dongs:
         for ten in (d.ten_a, d.ten_b):
             if not ten:
                 continue
-            k = khoa_ten(ten)
+            k0 = khoa_ten(ten)
+            k = bd.get(k0, k0)
             tf = ket.setdefault(k, TenFile(khoa=k, ten=ten))
             tf.so_dong += 1
             tf.cac_dang[ten] = tf.cac_dang.get(ten, 0) + 1
     for tf in ket.values():
-        tf.ten = max(tf.cac_dang.items(), key=lambda kv: (kv[1], -len(kv[0])))[0]
+        # tên hiển thị: ưu tiên dạng viết đúng khoá chính (không bị tách chữ), rồi dạng nhiều nhất trong file
+        ung = {t: n for t, n in tf.cac_dang.items() if khoa_ten(t) == tf.khoa} or tf.cac_dang
+        tf.ten = max(ung.items(), key=lambda kv: (kv[1], -len(kv[0])))[0]
         tf.la = ly_do_ten_la(tf.ten)
     return ket
 
@@ -325,7 +365,7 @@ def ma_nhom(kc) -> str:
     return "~".join(f"{t}:{v}" for t, v in kc)
 
 
-def xac_dinh_thuc_the(khoa, ten_file, hc_hien_co, quyet_dinh, _sau=0):
+def xac_dinh_thuc_the(khoa, ten_file, hc_hien_co, quyet_dinh, _sau=0, bi_danh=None):
     """Tên (khoá) -> thực thể:  ('id', id có sẵn) | ('moi', khoá cuối) | None (bỏ) | ('khong_thay', tên đích)."""
     if khoa in hc_hien_co:
         return ("id", hc_hien_co[khoa][0])
@@ -336,11 +376,12 @@ def xac_dinh_thuc_the(khoa, ten_file, hc_hien_co, quyet_dinh, _sau=0):
     if hd == "ghep":
         dich_goc = lam_sach_ten(qd.get("dich", ""))
         dich = khoa_ten(dich_goc)
+        dich = (bi_danh or {}).get(dich, dich)
         if dich and dich != khoa and _sau < 6:
             if dich in hc_hien_co:
                 return ("id", hc_hien_co[dich][0])
             if dich in ten_file:
-                return xac_dinh_thuc_the(dich, ten_file, hc_hien_co, quyet_dinh, _sau + 1)
+                return xac_dinh_thuc_the(dich, ten_file, hc_hien_co, quyet_dinh, _sau + 1, bi_danh)
         return ("khong_thay", dich_goc or "(để trống)")
     return ("moi", khoa)
 
@@ -358,7 +399,9 @@ def lap_ke_hoach(dongs: list[DongNhap], hc_hien_co: dict, cap_hien_co: dict,
     quyet_dinh = quyet_dinh or {}
     muc_do_chon = muc_do_chon or {}
     chon_xung_dot = chon_xung_dot or {}
-    ten_file = gom_ten(dongs)
+    ten_file = gom_ten(dongs, hc_hien_co)
+    bi_danh = ban_do_khoa(dongs, hc_hien_co)
+    khoa_chinh = lambda ten: (lambda k: bi_danh.get(k, k))(khoa_ten(ten))
     kq: list[DongKetQua] = []
 
     # --- 1) Từng dòng: kiểm tra, ghép tên, xác định mức độ
@@ -367,8 +410,8 @@ def lap_ke_hoach(dongs: list[DongNhap], hc_hien_co: dict, cap_hien_co: dict,
         if not d.ten_a or not d.ten_b:
             kq.append(DongKetQua(d, LOI, "Thiếu tên hoạt chất (cột Hoạt chất 1 hoặc 2 để trống)."))
             continue
-        ea = xac_dinh_thuc_the(khoa_ten(d.ten_a), ten_file, hc_hien_co, quyet_dinh)
-        eb = xac_dinh_thuc_the(khoa_ten(d.ten_b), ten_file, hc_hien_co, quyet_dinh)
+        ea = xac_dinh_thuc_the(khoa_chinh(d.ten_a), ten_file, hc_hien_co, quyet_dinh, bi_danh=bi_danh)
+        eb = xac_dinh_thuc_the(khoa_chinh(d.ten_b), ten_file, hc_hien_co, quyet_dinh, bi_danh=bi_danh)
         if ea is None or eb is None:
             kq.append(DongKetQua(d, BO_QUA_TEN, "Đã chọn bỏ một trong hai hoạt chất."))
             continue

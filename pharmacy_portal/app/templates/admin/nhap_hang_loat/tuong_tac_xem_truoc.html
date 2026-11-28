@@ -72,7 +72,7 @@
     <h2>Dòng thiếu mức độ ({{ thieu|length }})</h2>
     <p class="ttx-note">Hệ thống không tự đoán mức độ. Chọn mức độ để nhập dòng đó, hoặc để «Bỏ qua».</p>
     <div class="adm-table-wrap"><table class="adm-table">
-      <thead><tr><th style="width:70px;">Dòng</th><th>Cặp hoạt chất</th><th>Nội dung</th><th style="width:210px;">Mức độ</th></tr></thead>
+      <thead><tr><th style="width:70px;">Dòng</th><th>Cặp hoạt chất</th><th>Nội dung</th><th style="width:240px;">Mức độ</th></tr></thead>
       <tbody>
       {% for r in thieu %}
       <tr>
@@ -80,8 +80,8 @@
         <td><strong>{{ r.dong.ten_a }}</strong> + <strong>{{ r.dong.ten_b }}</strong><div class="ttx-sub">{{ r.ly_do }}</div></td>
         <td class="ttx-sub">{{ (r.dong.xu_tri or r.dong.hau_qua or r.dong.co_che or '(không có nội dung)')|truncate(120) }}</td>
         <td>
-          <select name="md_{{ r.dong.so_dong }}" class="adm-select" style="width:100%;">
-            <option value="bo">— Bỏ qua dòng này —</option>
+          <select name="md_{{ r.dong.so_dong }}" class="adm-select ttx-md">
+            <option value="bo">Bỏ qua dòng này</option>
             {% for k, v in nhan_muc.items() %}<option value="{{ k }}" {{ 'selected' if md_chon.get(r.dong.so_dong) == k }}>{{ v }}</option>{% endfor %}
           </select>
         </td>
@@ -120,7 +120,7 @@
     </div>
 
     <div class="adm-table-wrap"><table class="adm-table ttx-ten-bang" id="tt-ten-bang" role="tabpanel">
-      <thead><tr><th style="width:27%;">Tên trong file</th><th>Gần giống <span class="ttx-hint">(% giống · «có sẵn» = hoạt chất đã có trong hệ thống, «trong file» = tên khác trong file này)</span></th><th style="width:31%;">Cách xử lý</th></tr></thead>
+      <thead><tr><th style="width:27%;">Tên trong file</th><th>Gần giống <span class="ttx-hint">(% giống · «có sẵn» = hoạt chất đã có trong hệ thống, «trong file» = tên khác trong file này)</span></th><th style="width:34%;">Cách xử lý</th></tr></thead>
       <tbody>
       {% for t in ten_moi %}
       {% set i = loop.index0 %}
@@ -244,6 +244,9 @@
 .ttx-tag { display:inline-block; margin:4px 6px 0 0; padding:2px 8px; border-radius:999px; background:#fbf0d9; color:#6b4a0f; font-size:11.5px; }
 .ttx-ten-bang .adm-select { width:auto; min-width:210px; } .tt-dich { width:100%; margin-top:8px; }
 .tt-dich[hidden] { display:none; }
+.ttx-md { width:100%; min-width:200px; font-size:14px; text-overflow:ellipsis; }
+.ttx-ten-bang .adm-select, .tt-dich { font-size:14px; }
+.tt-dich { box-sizing:border-box; min-height:40px; padding:8px 10px; text-overflow:ellipsis; }
 .ttx-chip { border:1px solid var(--line-200); background:#fff; border-radius:999px; padding:4px 12px; font-size:12.5px; cursor:pointer; margin:2px 4px 2px 0; }
 .ttx-chip.on, .ttx-chip:hover { background:#17615c; color:#fff; border-color:#17615c; }
 .ttx-loc { margin-bottom:10px; }
@@ -355,11 +358,13 @@
     var i = sel.dataset.i, inp = f.querySelector('.tt-dich[data-i="' + i + '"]');
     if (inp) inp.hidden = sel.value !== 'ghep';
   }
+  function tenDay(inp) { inp.title = inp.value; }
+  f.querySelectorAll('.tt-dich').forEach(function (inp) { tenDay(inp); inp.addEventListener('input', function () { tenDay(inp); }); });
   f.querySelectorAll('.tt-hd').forEach(function (s) { veDich(s); s.addEventListener('change', function () { veDich(s); }); });
   f.querySelectorAll('.ttx-gy').forEach(function (b) {
     b.addEventListener('click', function () {
       var i = b.dataset.i, s = f.querySelector('.tt-hd[data-i="' + i + '"]'), inp = f.querySelector('.tt-dich[data-i="' + i + '"]');
-      s.value = 'ghep'; inp.value = b.dataset.v; veDich(s); danhDauCu();
+      s.value = 'ghep'; inp.value = b.dataset.v; tenDay(inp); veDich(s); danhDauCu();
     });
   });
 
