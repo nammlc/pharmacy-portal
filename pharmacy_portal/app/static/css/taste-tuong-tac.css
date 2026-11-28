@@ -1,0 +1,84 @@
+/* ============================================================
+   TƯƠNG TÁC THUỐC · form 2 ô + bộ lọc mức độ + phân trang + trang chi tiết
+   Chỉ nạp ở 2 trang tương tác (qua block head_extra), SAU style.css / taste.css / taste-mau.css.
+   Dùng lại token của taste.css (--p-*, --tk-line*, --r-*, --s-*), màu trang --pc (rose) và màu mức độ --lv
+   (đặt bởi .lvl-* trong style.css). Không gradient, không hiệu ứng khi cuộn.
+   ============================================================ */
+
+/* ---------- form tìm: 2 ô + nút ---------- */
+.ttt-form { position: relative; z-index: 20; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: var(--s-4); align-items: end; }
+.ttt-field { min-width: 0; display: flex; flex-direction: column; gap: var(--s-2); }
+.ttt-field > label { font: 500 var(--t-label)/1.4 var(--font-text); color: var(--p-ink); }
+.ttt-opt { margin-left: 6px; font-weight: 400; color: var(--p-muted); }
+.ttt-input { display: flex; align-items: center; gap: var(--s-2); height: 52px; padding: 0 var(--s-4); background: #fff;
+  border: 1px solid color-mix(in srgb, var(--pc, var(--p-accent)) 38%, var(--tk-line-strong)); border-radius: var(--r-md);
+  transition: border-color 140ms var(--ease), box-shadow 140ms var(--ease); }
+.ttt-input:focus-within { border-color: var(--pc, var(--p-action)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pc, var(--p-action)) 22%, transparent); }
+.ttt-input > .ic { flex: none; color: var(--pc, var(--p-muted)); }
+.ttt-input .goi-y-wrap { flex: 1; min-width: 0; }
+.ttt-input input { width: 100%; min-width: 0; height: 48px; border: 0; background: transparent; font: 400 16px/1.2 var(--font-text); color: var(--p-ink); }
+.ttt-input input::placeholder { color: var(--p-muted); text-overflow: ellipsis; }
+.ttt-input input:focus, .ttt-input input:focus-visible { outline: none !important; box-shadow: none !important; border: 0 !important; }
+/* dropdown gợi ý rộng bằng đúng ô của nó (JS gắn .goi-y-form lên .ttt-field) */
+.ttt-field.goi-y-form .goi-y-dropdown { top: calc(100% + 8px); left: 0; right: 0; z-index: 30; background: #fff;
+  border: 1px solid var(--tk-line-strong); border-radius: var(--r-md); box-shadow: 0 8px 24px rgba(29, 37, 48, .10); }
+.ttt-actions { display: flex; align-items: center; gap: var(--s-4); }
+.ttt-actions .tk-btn { height: 52px; }
+.ttt-reset { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; color: var(--p-muted); }
+@media (max-width: 900px) {
+  .ttt-form { grid-template-columns: minmax(0, 1fr); }
+  .ttt-actions .tk-btn { flex: 1; }
+}
+
+/* ---------- bộ lọc mức độ (chip là liên kết) ---------- */
+.ttt-summary { align-items: center; gap: var(--s-2) var(--s-3); margin-bottom: var(--s-5); }
+.ttt-total { margin-right: var(--s-2); }
+a.ttt-chip { min-height: 40px; color: var(--p-ink); text-decoration: none; cursor: pointer;
+  transition: border-color 140ms var(--ease), background-color 140ms var(--ease); }
+a.ttt-chip:not([class*="lvl-"]) { padding-left: 14px; }
+.ttt-n { font-weight: 500; color: var(--p-muted); }
+@media (hover: hover) { a.ttt-chip:hover { border-color: var(--lv, var(--pc, var(--p-accent))); } }
+a.ttt-chip:focus-visible { outline: 2px solid var(--lv, var(--pc, var(--p-action))); outline-offset: 2px; }
+a.ttt-chip.is-on { border-color: var(--lv, var(--pc, var(--p-accent))); box-shadow: 0 0 0 1px var(--lv, var(--pc, var(--p-accent)));
+  background: color-mix(in srgb, var(--lv, var(--pc, var(--p-accent))) 10%, #fff); }
+a.ttt-chip.is-on .ttt-n { color: var(--p-ink); }
+
+/* ---------- hàng kết quả: cặp hoạt chất là liên kết tới trang chi tiết ---------- */
+/* .result-table a (taste.css) gạch chân mọi liên kết trong bảng, nên cần selector cụ thể hơn để tắt */
+.result-table .ttt-pair-link { display: block; color: inherit; text-decoration: none; }
+.result-table .ttt-pair-link strong { text-underline-offset: 3px; text-decoration-thickness: 1px; }
+@media (hover: hover) { .result-table .ttt-pair-link:hover strong { text-decoration: underline; } }
+.ttt-pair-link:focus-visible { outline: 2px solid var(--pc, var(--p-action)); outline-offset: 4px; border-radius: var(--r-sm); }
+.ttt-more { display: inline-flex; align-items: center; gap: 4px; margin-top: 12px; font-size: 14px; font-weight: 500; color: color-mix(in srgb, var(--pc, var(--p-accent)) 62%, var(--p-ink)); }
+.ttt-more .ic { transition: transform 140ms var(--ease); }
+@media (hover: hover) { .ttt-pair-link:hover .ttt-more .ic { transform: translateX(3px); } }
+.ttt-note { margin: var(--s-2) 0 0; font-size: 14px; color: var(--p-muted); }
+
+/* ---------- trang chi tiết ---------- */
+.ttd-head .tk-h1.ttd-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1em .4em; max-width: none; font-size: clamp(32px, 2.2vw + 22px, 52px); }
+.ttd-plus { color: var(--pc, var(--p-muted)); font-family: var(--font-text); font-weight: 300; }
+.ttd-level { margin-top: var(--s-5); }
+.ttt-badge--lg { padding: 10px 16px 10px 14px; font-size: 16px; }
+.ttd-body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--s-8); align-items: start; padding-bottom: var(--s-7); }
+.ttd-main { max-width: 760px; }
+.ttd-sec { padding: var(--s-5) 0 var(--s-6); border-top: 1px solid var(--tk-line); }
+.ttd-sec:first-child { border-top: 2px solid var(--tk-line-strong); }
+.ttd-sec .tk-h3 { margin-bottom: var(--s-3); }
+.ttd-sec .rich-content { max-width: 68ch; font-size: 17px; line-height: 1.7; }
+.ttd-side { position: sticky; top: calc(var(--nav) + 24px); padding-left: var(--s-5); border-left: 1px solid var(--tk-line); }
+.ttd-links { list-style: none; margin: var(--s-2) 0 var(--s-6); padding: 0; display: grid; gap: var(--s-1); }
+.ttd-links .tk-link { display: inline-flex; align-items: center; min-height: 44px; }
+.ttd-meta { margin: 0; display: grid; gap: var(--s-4); }
+.ttd-meta dt { font-size: var(--t-label); font-weight: 500; color: var(--p-muted); }
+.ttd-meta dd { margin: 2px 0 0; font-size: 16px; line-height: 1.5; overflow-wrap: anywhere; }
+.ttd-back { padding-bottom: var(--s-9); }
+@media (max-width: 900px) {
+  .ttd-body { grid-template-columns: minmax(0, 1fr); gap: var(--s-6); }
+  .ttd-side { position: static; padding: var(--s-5) 0 0; border-left: 0; border-top: 1px solid var(--tk-line); }
+}
+@media (max-width: 640px) { .ttd-back .tk-btn { width: 100%; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ttt-input, a.ttt-chip, .ttt-more .ic { transition: none; }
+  .ttt-pair-link:hover .ttt-more .ic { transform: none; }
+}
