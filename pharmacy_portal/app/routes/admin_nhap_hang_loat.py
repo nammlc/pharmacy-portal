@@ -428,8 +428,23 @@ def xem_truoc_tuong_tac():
     ung_vien = {k: v[1] for k, v in hc_hien_co.items()}
     ung_vien.update({k: t.ten for k, t in kh.ten_file.items()})
     ten_moi = [t for k, t in kh.ten_file.items() if k not in hc_hien_co]
-    goi_y = {t.khoa: nt.goi_y_ghep(t.khoa, ung_vien) for t in ten_moi}
-    ten_moi.sort(key=lambda t: (not (t.la or goi_y[t.khoa]), t.ten.lower()))
+    goi_y = {t.khoa: nt.goi_y_ghep_diem(t.khoa, ung_vien) for t in ten_moi}      # khoá -> [(tên, % giống, bắt đầu bằng)]
+    diem_max = {k: max((g[1] for g in v), default=0) for k, v in goi_y.items()}
+
+    def tab_cua(t):        # mỗi tên thuộc đúng MỘT tab: gần giống > phối hợp/ngoặc/ký tự lạ > thông thường
+        return "giong" if goi_y[t.khoa] else ("la" if t.la else "thuong")
+    thu_tu_tab = {"giong": 0, "la": 1, "thuong": 2}
+    ten_moi.sort(key=lambda t: (thu_tu_tab[tab_cua(t)], -diem_max[t.khoa], t.ten.lower()))
+    tab_cua_ten = {t.khoa: tab_cua(t) for t in ten_moi}
+    so_tab = {k: sum(1 for v in tab_cua_ten.values() if v == k) for k in thu_tu_tab}
+
+    def muc_giong(d):      # nhóm độ giống để lọc
+        return "cao" if d >= 90 else ("kha" if d >= 80 else ("thap" if d > 0 else ""))
+    nhom_giong = {k: muc_giong(d) for k, d in diem_max.items()}
+    ui = {"tab": request.form.get("tab_ten") if request.method == "POST" else None,
+          "trang": request.form.get("trang_ten", type=int) if request.method == "POST" else None,
+          "muc": request.form.get("muc_giong") if request.method == "POST" else None}
+    ten_db = {v[1] for v in hc_hien_co.values()}                 # để đánh dấu gợi ý nào là hoạt chất ĐÃ CÓ trong CSDL, gợi ý nào chỉ là tên khác trong file
     ten_khop = sorted(((t.ten, hc_hien_co[k][1]) for k, t in kh.ten_file.items() if k in hc_hien_co), key=lambda x: x[0].lower())
     chon_xd = {}
     for i, ma in enumerate(request.form.getlist("xd_ma") if request.method == "POST" else []):
@@ -437,7 +452,8 @@ def xem_truoc_tuong_tac():
         if v:
             chon_xd[ma] = v
     return render_template("admin/nhap_hang_loat/tuong_tac_xem_truoc.html",
-                           kh=kh, dong_theo_so={d.so_dong: d for d in dongs}, ten_moi=ten_moi, ten_khop=ten_khop, goi_y=goi_y,
+                           kh=kh, dong_theo_so={d.so_dong: d for d in dongs}, ten_moi=ten_moi, ten_khop=ten_khop, ten_db=ten_db, goi_y=goi_y,
+                           diem_max=diem_max, tab_cua_ten=tab_cua_ten, so_tab=so_tab, nhom_giong=nhom_giong, ui=ui,
                            qd=qd, md_chon=md_chon, che_do=che_do, nhan_muc=nt.NHAN_MUC_DO,
                            ds_ten_co_san=sorted(set(ung_vien.values()), key=str.lower),
                            so_hien_co=len(hc_hien_co), nt=nt)
