@@ -188,8 +188,11 @@
 .bvx-toc { position: sticky; top: calc(var(--nav) + 24px); padding-left: var(--s-5); border-left: 1px solid var(--tk-line); }
 .bvx-toc[hidden] { display: none; }
 .bvx-toc__h { margin: 0 0 var(--s-3); font-size: 13px; font-weight: 500; color: var(--p-muted); }
-.bvx-toc__list { list-style: none; margin: 0; padding: 0; max-height: calc(100vh - var(--nav) - 120px); overflow-y: auto; }
-.bvx-toc__list a { display: block; margin-left: calc(-1 * var(--s-5) - 1px); padding: 6px 0 6px calc(var(--s-5) - 2px); border-left: 2px solid transparent; font-size: 14.5px; line-height: 1.4; color: var(--p-muted); }
+/* Danh sách kéo sát ra mép viền trái của khối mục lục (margin âm đặt trên DANH SÁCH, không đặt trên từng liên kết):
+   .bvx-toc__list có overflow-y: auto nên cắt mọi thứ nằm ngoài khung của nó theo cả chiều ngang — nếu margin âm nằm ở liên kết thì
+   chữ đầu dòng bị cắt mất ~1px ("C", "S"...) và viền đánh dấu mục đang đọc bị cắt hẳn, không hiện ra. */
+.bvx-toc__list { list-style: none; margin: 0 0 0 calc(-1 * var(--s-5) - 1px); padding: 0; max-height: calc(100vh - var(--nav) - 120px); overflow-y: auto; }
+.bvx-toc__list a { display: block; padding: 6px 0 6px calc(var(--s-5) - 2px); border-left: 2px solid transparent; font-size: 14.5px; line-height: 1.4; color: var(--p-muted); }
 .bvx-toc__list .is-sub a { padding-left: calc(var(--s-5) + 12px); font-size: 14px; }
 .bvx-toc__list a:hover { color: var(--p-ink); }
 .bvx-toc__list a[aria-current="true"] { color: var(--p-ink); font-weight: 500; border-left-color: var(--bvx-acc); }
