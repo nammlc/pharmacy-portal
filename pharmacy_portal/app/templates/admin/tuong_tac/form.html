@@ -60,6 +60,7 @@
   if (!form || !selA || !selB) return;
   if (window.HcChon) HcChon.init([selA, selB], { themUrl: {{ url_for('admin_ttt.hoat_chat_moi')|tojson }}, csrf: csrf });
 
+  var goc = { a: selA.value, b: selB.value };   // cặp hoạt chất lúc mở trang (dùng cho trang sửa)
   var dangGoi = 0;
   function hien(loai, noiDung, link) {
     box.className = 'tt-canh-bao ' + loai; box.hidden = false; box.textContent = '';
@@ -70,6 +71,8 @@
     var a = selA.value, b = selB.value, lan = ++dangGoi;
     luu.disabled = false; box.hidden = true;
     if (!a || a === '0' || !b || b === '0') return;
+    // đang SỬA mà chưa đổi cặp hoạt chất (hoặc đã đổi về đúng cặp ban đầu): không báo gì
+    if (boQua && ((a === goc.a && b === goc.b) || (a === goc.b && b === goc.a))) return;
     if (a === b) { hien('tt-loi', 'Hai hoạt chất phải khác nhau.'); luu.disabled = true; return; }
     fetch(url + '?a=' + a + '&b=' + b + (boQua ? '&bo_qua=' + boQua : ''), { credentials: 'same-origin' })
       .then(function (r) { return r.json(); })
@@ -85,7 +88,7 @@
       }).catch(function () { /* mạng lỗi: bỏ qua, server vẫn kiểm tra lúc lưu */ });
   }
   selA.addEventListener('change', kiemTra); selB.addEventListener('change', kiemTra);
-  {% if trung %}luu.disabled = true;   // server đã báo trùng: đổi lựa chọn thì mới bật lại{% else %}kiemTra();{% endif %}
+  {% if trung %}luu.disabled = true;   // server đã báo trùng: đổi lựa chọn thì mới bật lại{% elif not item %}kiemTra();   // trang THÊM mới: kiểm tra ngay; trang SỬA: chỉ kiểm tra khi người dùng đổi hoạt chất{% endif %}
 })();
 </script>
 {% endblock %}
