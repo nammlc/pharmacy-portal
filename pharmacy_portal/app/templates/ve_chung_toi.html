@@ -1,53 +1,76 @@
 {% extends "base.html" %}
 {% block title %}{{ d.vct_tieu_de or 'Về chúng tôi' }}{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/taste-ve-chung-toi.css') }}">{% endblock %}
 
 {% block content %}
-<section class="tk-head">
-  <div class="tk-wrap">
-    <h1 class="tk-h1">{{ d.vct_tieu_de or 'Về chúng tôi' }}</h1>
-    {% if d.vct_mo_ta_ngan %}<p class="tk-lead" style="max-width:52ch">{{ d.vct_mo_ta_ngan }}</p>{% endif %}
-    {% if d.vct_hinh_anh_1 %}
-    <div class="tk-about-pic"><div class="tk-frame"><img src="{{ d.vct_hinh_anh_1 }}" alt="{{ d.vct_tieu_de or 'Về chúng tôi' }}" fetchpriority="high" decoding="async"></div></div>
-    {% endif %}
-  </div>
-</section>
+{% set tieu_de = d.vct_tieu_de or 'Về chúng tôi' %}
+<article class="vct">
 
-{% if d.vct_gioi_thieu %}
-<section class="tk-section" aria-labelledby="vct-gt">
-  <div class="tk-wrap">
-    <h2 class="tk-label" id="vct-gt" style="margin:0 0 24px">Giới thiệu</h2>
-    <p class="tk-statement" data-moment="word-highlight" style="max-width:34ch">{{ d.vct_gioi_thieu }}</p>
-  </div>
-</section>
-{% endif %}
+  {# 1. Đầu trang: tiêu đề bên trái, mô tả ngắn bên phải, ảnh toàn khung bên dưới #}
+  <header class="tk-head vct-head">
+    <div class="tk-wrap">
+      <p class="tk-crumb">Giới thiệu</p>
+      <div class="vct-head__grid">
+        <h1 class="tk-h1">{{ tieu_de }}</h1>
+        {% if d.vct_mo_ta_ngan %}<p class="tk-lead vct-head__lead">{{ d.vct_mo_ta_ngan }}</p>{% endif %}
+      </div>
+      {% if d.vct_hinh_anh_1 %}
+      <div class="vct-pic"><div class="tk-frame"><img src="{{ d.vct_hinh_anh_1 }}" alt="{{ tieu_de }}" fetchpriority="high" decoding="async"></div></div>
+      {% endif %}
+    </div>
+  </header>
 
-{% if d.vct_su_menh or d.vct_tam_nhin %}
-<section class="tk-section tk-section--alt" aria-label="Sứ mệnh và tầm nhìn">
-  <div class="tk-wrap tk-two">
-    {% if d.vct_su_menh %}<div><h2 class="tk-h3">Sứ mệnh</h2><p>{{ d.vct_su_menh }}</p></div>{% endif %}
-    {% if d.vct_tam_nhin %}<div><h2 class="tk-h3">Tầm nhìn</h2><p>{{ d.vct_tam_nhin }}</p></div>{% endif %}
-  </div>
-</section>
-{% endif %}
+  {# 2. Giới thiệu: tiêu đề cột trái, nội dung cột phải, mỗi dòng xuống hàng là một đoạn #}
+  {% if d.vct_gioi_thieu %}
+  <section class="vct-sec" aria-labelledby="vct-gt">
+    <div class="tk-wrap vct-split">
+      <h2 class="tk-h2 vct-split__h" id="vct-gt">Giới thiệu</h2>
+      <div class="vct-prose">
+        {% for dong in d.vct_gioi_thieu.splitlines() if dong.strip() %}<p>{{ dong.strip() }}</p>{% endfor %}
+      </div>
+    </div>
+  </section>
+  {% endif %}
 
-{% if d.vct_hinh_anh_2 %}
-<section class="tk-section" style="padding-bottom:0" aria-label="Hình ảnh Khoa Dược">
-  <div class="tk-wrap"><div class="tk-about-pic" style="margin-top:0"><div class="tk-frame"><img src="{{ d.vct_hinh_anh_2 }}" alt="Hình ảnh Khoa Dược" loading="lazy" decoding="async"></div></div></div>
-</section>
-{% endif %}
+  {# 3. Sứ mệnh và tầm nhìn: hai thẻ ngang nhau #}
+  {% if d.vct_su_menh or d.vct_tam_nhin %}
+  <section class="vct-sec vct-sec--tight" aria-label="Sứ mệnh và tầm nhìn">
+    <div class="tk-wrap vct-cards">
+      {% if d.vct_su_menh %}<div class="vct-card vct-card--a"><h2 class="tk-h3">Sứ mệnh</h2><p>{{ d.vct_su_menh }}</p></div>{% endif %}
+      {% if d.vct_tam_nhin %}<div class="vct-card vct-card--b"><h2 class="tk-h3">Tầm nhìn</h2><p>{{ d.vct_tam_nhin }}</p></div>{% endif %}
+    </div>
+  </section>
+  {% endif %}
 
-{% if d.vct_ten_lien_he or d.vct_dien_thoai or d.vct_email or d.vct_dia_chi %}
-<section class="tk-section" aria-labelledby="vct-lh">
-  <div class="tk-wrap">
-    <h2 class="tk-h2" id="vct-lh">Liên hệ</h2>
-    {% if d.vct_ten_lien_he %}<p class="tk-lead" style="margin-top:16px">{{ d.vct_ten_lien_he }}{% if d.vct_chuc_vu_lien_he %}<span class="tk-muted">, {{ d.vct_chuc_vu_lien_he }}</span>{% endif %}</p>{% endif %}
-    <ul class="tk-contact">
-      {% if d.vct_dien_thoai %}<li><span class="k">Điện thoại</span><a class="tk-link" href="tel:{{ d.vct_dien_thoai|replace(' ','') }}">{{ d.vct_dien_thoai }}</a></li>{% endif %}
-      {% if d.vct_email %}<li><span class="k">Email</span><a class="tk-link" href="mailto:{{ d.vct_email }}" style="overflow-wrap:anywhere">{{ d.vct_email }}</a></li>{% endif %}
-      {% if d.vct_dia_chi %}<li><span class="k">Địa chỉ</span><span>{{ d.vct_dia_chi }}</span></li>{% endif %}
-    </ul>
-    <p class="tk-note">Dữ liệu trên cổng thông tin chỉ dùng tham khảo nội bộ. Luôn đối chiếu với dược thư và quy trình chuyên môn hiện hành trước khi áp dụng lâm sàng.</p>
-  </div>
-</section>
-{% endif %}
+  {# 4. Ảnh thứ hai #}
+  {% if d.vct_hinh_anh_2 %}
+  <section class="vct-sec vct-sec--tight" aria-label="Hình ảnh Khoa Dược">
+    <div class="tk-wrap"><div class="vct-pic vct-pic--2"><div class="tk-frame"><img src="{{ d.vct_hinh_anh_2 }}" alt="Hình ảnh Khoa Dược" loading="lazy" decoding="async"></div></div></div>
+  </section>
+  {% endif %}
+
+  {# 5. Liên hệ: người phụ trách bên trái, các dòng liên hệ bên phải #}
+  {% if d.vct_ten_lien_he or d.vct_dien_thoai or d.vct_email or d.vct_dia_chi %}
+  <section class="vct-sec" aria-labelledby="vct-lh">
+    <div class="tk-wrap">
+      <div class="vct-contact">
+        <div class="vct-contact__who">
+          <h2 class="tk-h2" id="vct-lh">Liên hệ</h2>
+          {% if d.vct_ten_lien_he %}
+          <p class="vct-contact__name">{{ d.vct_ten_lien_he }}</p>
+          {% if d.vct_chuc_vu_lien_he %}<p class="vct-contact__role">{{ d.vct_chuc_vu_lien_he }}</p>{% endif %}
+          {% endif %}
+        </div>
+        <ul class="vct-contact__list">
+          {% if d.vct_dien_thoai %}<li><span class="k">Điện thoại</span><a class="tk-link" href="tel:{{ d.vct_dien_thoai|replace(' ','') }}">{{ d.vct_dien_thoai }}</a></li>{% endif %}
+          {% if d.vct_email %}<li><span class="k">Email</span><a class="tk-link" href="mailto:{{ d.vct_email }}">{{ d.vct_email }}</a></li>{% endif %}
+          {% if d.vct_dia_chi %}<li><span class="k">Địa chỉ</span><span>{{ d.vct_dia_chi }}</span></li>{% endif %}
+        </ul>
+      </div>
+      <p class="vct-note">Dữ liệu trên cổng thông tin chỉ dùng tham khảo nội bộ. Luôn đối chiếu với dược thư và quy trình chuyên môn hiện hành trước khi áp dụng lâm sàng.</p>
+    </div>
+  </section>
+  {% endif %}
+
+</article>
 {% endblock %}

@@ -49,6 +49,8 @@
 .sd-b--hero .sd-card__name { font-size: clamp(30px, 1.6vw + 20px, 42px); }
 .sd-card__big { margin-top: var(--s-4); font-size: 18px; color: var(--p-ink); }
 .sd-card__big b { display: block; font: 400 clamp(56px, 4vw + 24px, 96px)/1 var(--font-display); letter-spacing: -0.03em; color: var(--c); font-variant-numeric: tabular-nums; }
+.sd-card__big--s { margin-top: var(--s-2); }
+.sd-card__big--s b { font-size: clamp(40px, 2vw + 24px, 56px); }
 @media (hover: hover) and (pointer: fine) {
   .sd-card:hover { transform: translateY(-3px); border-color: var(--c); box-shadow: 0 14px 30px color-mix(in srgb, var(--c) 22%, transparent); }
   .sd-card:hover::before { opacity: 1; }

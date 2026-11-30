@@ -1,0 +1,129 @@
+/* ============================================================
+   CHI TIẾT THUỐC · bố cục chuyên khảo / bài báo (dùng chung Danh mục thuốc, Nhà thuốc BV, Thông tin thuốc)
+   Nạp sau style.css / taste.css / taste-mau.css qua block head_extra. Dùng token của taste.css, màu trang --pc,
+   màu mức độ --lv (từ .lvl-* trong style.css). Không gradient, không dải nền đổi màu từng mục, không hiệu ứng khi cuộn.
+   ============================================================ */
+
+/* ---------- đầu trang: gọn, chỉ có đường dẫn, tên thuốc, hoạt chất ---------- */
+.tk-head.thx-head { padding-block: var(--s-6) var(--s-5); }
+.thx-title { margin: var(--s-3) 0 0; max-width: 24em; font-family: var(--font-display); font-weight: 400; font-size: clamp(30px, 2.2vw + 20px, 46px);
+  line-height: 1.12; letter-spacing: -.02em; color: var(--p-ink); text-wrap: balance; overflow-wrap: anywhere; }
+.thx-stand { margin: var(--s-3) 0 0; max-width: 46em; font-size: 18px; line-height: 1.5; color: var(--p-muted); overflow-wrap: anywhere; }
+
+/* ---------- đường dẫn (breadcrumb): mục đầu là viên thuốc gọn một dòng, các mục sau là chữ thường, tự xuống dòng gọn gàng ---------- */
+.pg .thx-head .tk-crumb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 0; margin: 0; border: 0; border-radius: 0; background: none;
+  font-size: 14.5px; line-height: 1.45; color: var(--p-muted); }
+.pg .thx-head .tk-crumb::before { display: none; }
+.pg .thx-head .tk-crumb > a:first-child { display: inline-flex; align-items: center; gap: 8px; flex: none; min-height: 36px; padding: 0 14px 0 12px; border-radius: 999px; white-space: nowrap;
+  background: color-mix(in srgb, var(--pc) 12%, #fff); border: 1px solid color-mix(in srgb, var(--pc) 28%, transparent); color: color-mix(in srgb, var(--pc) 62%, var(--p-ink)); font-weight: 500; text-decoration: none; }
+.pg .thx-head .tk-crumb > a:first-child::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--pc); flex: none; }
+.pg .thx-head .tk-crumb > span[aria-hidden] { color: var(--tk-line-strong); }
+.pg .thx-head .tk-crumb > a:not(:first-child) { min-width: 0; color: var(--p-muted); font-weight: 400; text-decoration: none; overflow-wrap: anywhere; }
+@media (hover: hover) { .pg .thx-head .tk-crumb > a:not(:first-child):hover { color: var(--p-ink); text-decoration: underline; text-underline-offset: 3px; } }
+@media (max-width: 640px) {
+  /* điện thoại: viên thuốc một dòng, tên nhóm xuống dòng riêng, thẳng lề trái, không dấu gạch chéo */
+  .pg .thx-head .tk-crumb { gap: 8px; }
+  .pg .thx-head .tk-crumb > a:first-child { min-height: 40px; }
+  .pg .thx-head .tk-crumb > span[aria-hidden] { display: none; }
+  .pg .thx-head .tk-crumb > a:not(:first-child) { flex: 1 1 100%; padding-left: 2px; font-size: 15px; }
+}
+
+/* ---------- lưới: cột đọc + cột phải (ảnh, mục lục dính) ---------- */
+.thx-grid { display: grid; grid-template-columns: minmax(0, 740px) 300px; grid-template-areas: "main aside"; justify-content: start;
+  gap: var(--s-8); align-items: start; padding-block: var(--s-5) var(--s-9); }
+.thx-grid--solo { grid-template-columns: minmax(0, 740px); grid-template-areas: "main"; }
+.thx-main { grid-area: main; min-width: 0; counter-reset: thx; }
+.thx-aside { grid-area: aside; align-self: stretch; min-width: 0; display: flex; flex-direction: column; gap: var(--s-6); }
+
+/* ảnh thuốc: luôn hiển thị ĐẦY ĐỦ (contain), không cắt, không phóng to quá kích thước gốc */
+.thx-pic { margin: 0; display: flex; align-items: center; justify-content: center; aspect-ratio: 1 / 1; padding: var(--s-4);
+  background: var(--p-surface); border: 1px solid var(--tk-line); border-radius: var(--r-md); overflow: hidden; }
+.thx-pic img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+
+/* mục lục dính, tô đậm mục đang đọc (thx-ct.js) */
+.thx-toc { position: sticky; top: calc(var(--nav) + 24px); padding-left: var(--s-5); border-left: 1px solid var(--tk-line); }
+.thx-toc__h { margin: 0 0 var(--s-3); font-size: 13px; font-weight: 500; color: var(--p-muted); }
+.thx-toc__list { list-style: none; margin: 0; padding: 0; counter-reset: toc; }
+.thx-toc__list li { counter-increment: toc; }
+.thx-toc__list a { display: flex; gap: .55em; margin-left: calc(-1 * var(--s-5) - 1px); padding: 7px 0 7px calc(var(--s-5) - 2px); border-left: 2px solid transparent;
+  font-size: 14.5px; line-height: 1.4; color: var(--p-muted); text-decoration: none; }
+.thx-toc__list a::before { content: counter(toc) "."; flex: none; min-width: 1.2em; font-variant-numeric: tabular-nums; }
+@media (hover: hover) { .thx-toc__list a:hover { color: var(--p-ink); } }
+.thx-toc__list a[aria-current="true"] { color: var(--p-ink); font-weight: 500; border-left-color: var(--pc, var(--p-accent)); }
+.thx-toc__list a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: 2px; }
+
+/* ---------- bảng "Thông tin chung" ---------- */
+.thx-facts { margin: 0 0 var(--s-7); padding: var(--s-4) 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4) var(--s-6);
+  border-top: 2px solid var(--p-ink); border-bottom: 1px solid var(--tk-line-strong); }
+.thx-facts > div { min-width: 0; }
+.thx-facts dt { font-size: 13px; line-height: 1.4; color: var(--p-muted); }
+.thx-facts dd { margin: 2px 0 0; font-size: 16px; line-height: 1.5; color: var(--p-ink); overflow-wrap: anywhere; }
+
+/* ---------- các mục: đánh số, ngăn cách bằng đường kẻ mảnh, không đổi nền ---------- */
+/* khoảng cách khi nhảy tới mục đã do html { scroll-padding-top } (style.css) lo, không thêm scroll-margin để khỏi bị cộng đôi */
+.thx-sec { scroll-margin-top: 0; }
+.thx-sec:not(.thx-sec--box) { padding-top: var(--s-6); margin-top: var(--s-6); border-top: 1px solid var(--tk-line-strong); }
+/* mục đầu tiên: không thêm đường kẻ/khoảng cách (bảng thông tin chung phía trên đã có đường kẻ cuối bảng và khoảng cách riêng) */
+.thx-main > .thx-sec:first-child, .thx-facts + .thx-sec { margin-top: 0; }
+.thx-main > .thx-sec:first-child:not(.thx-sec--box), .thx-facts + .thx-sec:not(.thx-sec--box) { padding-top: 0; border-top: 0; }
+.thx-h { margin: 0 0 var(--s-4); font-family: var(--font-display); font-weight: 400; font-size: 28px; line-height: 1.2; letter-spacing: -.015em; color: var(--p-ink); text-wrap: balance; }
+.thx-sec--n .thx-h::before { counter-increment: thx; content: counter(thx) ". "; color: var(--p-muted); font-variant-numeric: tabular-nums; }
+.thx-h.thx-h--s { margin-bottom: var(--s-3); font-family: var(--font-text); font-size: 14px; font-weight: 500; letter-spacing: 0; color: var(--p-muted); }
+
+/* khối nhấn mạnh: Chống chỉ định (đỏ), Thận trọng (cam) */
+.thx-sec--box { margin: var(--s-6) 0 0; padding: var(--s-5) var(--s-6); border: 1px solid color-mix(in srgb, var(--lv) 30%, var(--tk-line-strong)); border-left: 4px solid var(--lv);
+  border-radius: var(--r-md); background: color-mix(in srgb, var(--lv) 5%, #fff); }
+.thx-main > .thx-sec--box + .thx-sec:not(.thx-sec--box) { margin-top: var(--s-6); }
+
+/* nội dung rich text của mục */
+.thx-rich { font-size: 17px; line-height: 1.7; color: #232b36; overflow-wrap: anywhere; }
+.thx-rich > :first-child { margin-top: 0; }
+.thx-rich > :last-child { margin-bottom: 0; }
+.thx-rich p { margin: 0 0 .85em; }
+.thx-rich ul, .thx-rich ol { margin: 0 0 1em; padding-left: 1.35em; }
+.thx-rich li { margin: 0 0 .4em; padding-left: .15em; }
+.thx-rich li::marker { color: var(--p-muted); }
+.thx-rich strong, .thx-rich b { font-weight: 600; color: var(--p-ink); }
+.thx-rich h3, .thx-rich h4 { margin: 1.3em 0 .4em; font: 600 15px/1.4 var(--font-text); color: var(--p-ink); }
+.thx-rich > h3:first-child { margin-top: 0; }
+.thx-rich a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.thx-rich table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; margin: 1.2em 0; font-size: 15.5px; line-height: 1.5; }
+.thx-rich th, .thx-rich td { padding: 9px 14px; border: 1px solid var(--tk-line-strong); text-align: left; vertical-align: top; }
+.thx-rich th { background: var(--p-surface); font-weight: 600; }
+.thx-rich img { max-width: 100%; height: auto; border-radius: var(--r-sm); }
+.thx-empty { margin: 0; font-size: 15.5px; color: var(--p-muted); }
+.thx-empty--page { padding: var(--s-5) 0; }
+
+/* nguồn tham khảo + xem thêm */
+.thx-ref ul { margin: 0; padding: 0; list-style: none; font-size: 15.5px; line-height: 1.55; overflow-wrap: anywhere; }
+.thx-ref li + li { margin-top: var(--s-2); }
+.thx-rel__t { margin: var(--s-4) 0 var(--s-2); font-size: 15px; font-weight: 500; color: var(--p-ink); }
+.thx-rel__t:first-of-type { margin-top: 0; }
+
+/* ---------- máy tính bảng / điện thoại: ảnh nhỏ → mục lục thanh cuộn ngang → nội dung ---------- */
+@media (max-width: 1100px) {
+  .thx-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "aside" "main"; gap: var(--s-6); padding-top: var(--s-4); }
+  .thx-grid--solo { grid-template-areas: "main"; }
+  .thx-aside { gap: var(--s-4); }
+  .thx-pic { aspect-ratio: 4 / 3; max-height: 360px; padding: var(--s-3); }
+  .thx-toc { position: static; padding: 0; border: 0; }
+  .thx-toc__h { display: none; }
+  /* mục lục xuống dòng, không cuộn ngang: không có chip nào bị cắt ở mép phải */
+  .thx-toc__list { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: 0; padding: 0; }
+  .thx-toc__list a { margin: 0; padding: 8px 14px; min-height: 44px; align-items: center; border: 1px solid var(--tk-line-strong); border-radius: 22px; background: #fff; color: var(--p-ink); }
+  .thx-toc__list a[aria-current="true"] { border-color: var(--pc, var(--p-accent)); background: color-mix(in srgb, var(--pc, var(--p-accent)) 10%, #fff); }
+}
+@media (max-width: 640px) {
+  .thx-pic { aspect-ratio: 1 / 1; max-height: none; }
+  .thx-title { font-size: 28px; }
+  .thx-stand { font-size: 16.5px; }
+  .thx-facts { grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
+  .thx-h { font-size: 24px; }
+  .thx-rich { font-size: 16.5px; }
+  .thx-sec--box { padding: var(--s-4); }
+}
+@media print {
+  .thx-aside .thx-toc { display: none; }
+  .thx-grid { display: block; }
+  .thx-sec { break-inside: avoid; }
+}

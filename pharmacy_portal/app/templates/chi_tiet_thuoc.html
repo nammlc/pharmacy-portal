@@ -1,30 +1,42 @@
 {% extends "base.html" %}
+{% import "_thuoc_bai_bao.html" as bb %}
 {% block title %}{{ thuoc.ten_thuoc }}{% endblock %}
+{% block meta_mo_ta %}{{ thuoc.ten_thuoc }}{% if thuoc.hoat_chat %} ({{ thuoc.hoat_chat }}){% endif %}: chỉ định, chống chỉ định, liều dùng, tác dụng phụ, thận trọng. Thông tin thuốc của Khoa Dược Bệnh viện Đa khoa Tâm Đức Cầu Quan.{% endblock %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/taste-chi-tiet-thuoc.css') }}">{% endblock %}
+{% block scripts_extra %}<script src="{{ url_for('static', filename='js/thx-ct.js') }}" defer></script>{% endblock %}
 
 {% block content %}
-<div class="page-header">
-  <div class="eyebrow">Thông tin thuốc</div>
-  <h1>{{ thuoc.ten_thuoc }}</h1>
-  <p>{{ thuoc.hoat_chat or '' }} {% if thuoc.ham_luong %}&middot; {{ thuoc.ham_luong }}{% endif %}</p>
-</div>
+{% set tt = thuoc.thong_tin_chi_tiet %}
+{% set facts = [
+  {'k': 'Hoạt chất', 'v': thuoc.hoat_chat},
+  {'k': 'Hàm lượng', 'v': thuoc.ham_luong},
+  {'k': 'Dạng bào chế', 'v': thuoc.dang_bao_che},
+  {'k': 'Nhóm thuốc', 'v': thuoc.nhom.ten_nhom if thuoc.nhom else ''},
+  {'k': 'Nhà sản xuất', 'v': thuoc.nha_san_xuat},
+  {'k': 'Số đăng ký', 'v': thuoc.so_dang_ky},
+  {'k': 'Cập nhật lần cuối', 'v': (thuoc.ngay_cap_nhat | gio_vn).strftime('%d/%m/%Y') if thuoc.ngay_cap_nhat else ''},
+] %}
+{# Thứ tự theo chuyên khảo dược: chỉ định → liều dùng → chống chỉ định → thận trọng → thai kỳ/cho con bú → tác dụng phụ #}
+{% set sections = [] %}
+{% if tt %}
+  {% set sections = [
+    {'id': 'chi-dinh', 'ten': 'Chỉ định', 'html': tt.chi_dinh},
+    {'id': 'lieu-dung', 'ten': 'Liều dùng', 'subs': [('Người lớn', tt.lieu_dung_nguoi_lon), ('Trẻ em', tt.lieu_dung_tre_em)]},
+    {'id': 'chong-chi-dinh', 'ten': 'Chống chỉ định', 'html': tt.chong_chi_dinh, 'tone': 'cctd'},
+    {'id': 'than-trong', 'ten': 'Thận trọng', 'html': tt.than_trong, 'tone': 'tt'},
+  ] %}
+  {% if tt.phu_nu_co_thai_cho_con_bu %}
+    {% set sections = sections + [{'id': 'thai-ky', 'ten': 'Phụ nữ có thai và cho con bú', 'html': tt.phu_nu_co_thai_cho_con_bu}] %}
+  {% endif %}
+  {% set sections = sections + [{'id': 'tac-dung-phu', 'ten': 'Tác dụng phụ', 'html': tt.tac_dung_phu}] %}
+{% endif %}
+{% set nguon = [] %}
+{% if tt and tt.nguon_tham_khao %}{% set _ = nguon.append({'text': tt.nguon_tham_khao, 'url': tt.nguon_tham_khao if tt.nguon_tham_khao.startswith(('http://', 'https://', 'www.')) else ''}) %}{% endif %}
+{% if thuoc.link_tham_khao %}{% set _ = nguon.append({'text': thuoc.link_tham_khao, 'url': thuoc.link_tham_khao}) %}{% endif %}
 
-<div class="results-panel">
-  <table class="result-table">
-    <tbody>
-      <tr><td style="width:220px; color:var(--text-muted);">Dạng bào chế</td><td>{{ thuoc.dang_bao_che or '—' }}</td></tr>
-      <tr><td style="color:var(--text-muted);">Nhóm dược lý</td><td>{{ thuoc.nhom_thuoc or '—' }}</td></tr>
-      <tr><td style="color:var(--text-muted);">Nhà sản xuất</td><td>{{ thuoc.nha_san_xuat or '—' }}</td></tr>
-      {% if thuoc.thong_tin_chi_tiet %}
-      <tr><td style="color:var(--text-muted);">Chỉ định</td><td class="rich-content">{{ (thuoc.thong_tin_chi_tiet.chi_dinh | safe) if thuoc.thong_tin_chi_tiet.chi_dinh else '—' }}</td></tr>
-      <tr><td style="color:var(--text-muted);">Chống chỉ định</td><td class="rich-content">{{ (thuoc.thong_tin_chi_tiet.chong_chi_dinh | safe) if thuoc.thong_tin_chi_tiet.chong_chi_dinh else '—' }}</td></tr>
-      <tr><td style="color:var(--text-muted);">Liều người lớn</td><td class="rich-content">{{ (thuoc.thong_tin_chi_tiet.lieu_dung_nguoi_lon | safe) if thuoc.thong_tin_chi_tiet.lieu_dung_nguoi_lon else '—' }}</td></tr>
-      <tr><td style="color:var(--text-muted);">Liều trẻ em</td><td class="rich-content">{{ (thuoc.thong_tin_chi_tiet.lieu_dung_tre_em | safe) if thuoc.thong_tin_chi_tiet.lieu_dung_tre_em else '—' }}</td></tr>
-      <tr><td style="color:var(--text-muted);">Tác dụng phụ</td><td class="rich-content">{{ (thuoc.thong_tin_chi_tiet.tac_dung_phu | safe) if thuoc.thong_tin_chi_tiet.tac_dung_phu else '—' }}</td></tr>
-      <tr><td style="color:var(--text-muted);">Thận trọng</td><td class="rich-content">{{ (thuoc.thong_tin_chi_tiet.than_trong | safe) if thuoc.thong_tin_chi_tiet.than_trong else '—' }}</td></tr>
-      {% endif %}
-    </tbody>
-  </table>
-</div>
+{{ bb.trang(crumbs=[('Thông tin thuốc', url_for('ttth.index'))], ten=thuoc.ten_thuoc,
+            phu=((thuoc.hoat_chat or '') ~ (' · ' ~ thuoc.ham_luong if thuoc.hoat_chat and thuoc.ham_luong else (thuoc.ham_luong or ''))),
+            facts=facts, sections=sections, nguon=nguon, rong_msg='Chưa có thông tin chi tiết (chỉ định, liều dùng, chống chỉ định…) cho thuốc này.') }}
 
 {% set hd_loai = 'tt' %}{% set hd_id = thuoc.id %}{% set hd_ten = thuoc.ten_thuoc %}
 {% include "_hoi_dap.html" %}

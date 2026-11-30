@@ -83,6 +83,7 @@ def trang_chu():
             UNION ALL SELECT 'ntbv', COUNT(*) FROM nha_thuoc_bv
             UNION ALL SELECT 'thuoc', COUNT(*) FROM thuoc
             UNION ALL SELECT 'thtk', COUNT(*) FROM tuong_hop_tuong_ky
+            UNION ALL SELECT 'ttt', COUNT(*) FROM tuong_tac_hoat_chat
         """)).fetchall()
         stat = {r[0]: r[1] for r in rows}
     except Exception:

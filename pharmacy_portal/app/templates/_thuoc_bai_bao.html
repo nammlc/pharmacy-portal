@@ -1,0 +1,86 @@
+{# Bố cục chi tiết thuốc kiểu CHUYÊN KHẢO / BÀI BÁO, dùng chung cho 3 trang: Danh mục thuốc, Nhà thuốc BV, Thông tin thuốc.
+   Cấu trúc: tiêu đề + hoạt chất → bảng "Thông tin chung" → các mục đánh số trong MỘT cột đọc → nguồn, liên quan.
+   Bên phải (máy tính): ảnh thuốc + mục lục dính, tự tô đậm mục đang đọc. Điện thoại: ảnh nhỏ rồi mục lục dạng thanh cuộn ngang.
+
+   Dùng:  {% import "_thuoc_bai_bao.html" as bb %}  {{ bb.trang(crumbs=[(nhãn, url)], ten=..., phu=..., anh=..., facts=[{k, v, url}],
+            sections=[{id, ten, html, subs:[(tiêu đề nhỏ, html)], tone:'cctd'|'tt'}], nguon=[{text, url}], cung=[(tên, url)],
+            tuong_tac=[tên hoạt chất], rong_msg='…') }}
+   - Mục nào chưa có nội dung vẫn HIỆN với "Chưa cập nhật." (thiếu mục "Chống chỉ định" không được hiểu nhầm là không có chống chỉ định).
+   - html của mục là HTML đã làm sạch lúc lưu ở trang admin (lam_sach_html), nên in bằng | safe như trước đây. #}
+
+{% macro trang(crumbs, ten, phu='', anh='', facts=[], sections=[], nguon=[], cung=[], tuong_tac=[], rong_msg='') -%}
+{% set co_muc = sections|length > 0 %}
+<article class="thx">
+  <header class="tk-head thx-head"><div class="tk-wrap">
+    <p class="tk-crumb">
+      {% for nhan, url in crumbs %}{% if not loop.first %}<span aria-hidden="true">/</span>{% endif %}<a class="tk-link" href="{{ url }}">{{ nhan }}</a>{% endfor %}
+    </p>
+    <h1 class="thx-title">{{ ten }}</h1>
+    {% if phu %}<p class="thx-stand">{{ phu }}</p>{% endif %}
+  </div></header>
+
+  <div class="tk-wrap thx-grid{% if not anh and not co_muc %} thx-grid--solo{% endif %}">
+    {# Cột phải (máy tính) / đầu trang (điện thoại): ảnh + mục lục. Đặt trước nội dung trong DOM để điện thoại thấy ảnh trước. #}
+    {% if anh or co_muc %}
+    <aside class="thx-aside" aria-label="Ảnh thuốc và mục lục">
+      {% if anh %}<figure class="thx-pic"><img src="{{ anh }}" alt="{{ ten }}" fetchpriority="high" decoding="async"></figure>{% endif %}
+      {% if co_muc %}
+      <nav class="thx-toc" aria-label="Mục lục">
+        <p class="thx-toc__h">Nội dung</p>
+        <ol class="thx-toc__list">{% for s in sections %}<li><a href="#{{ s.id }}">{{ s.ten }}</a></li>{% endfor %}</ol>
+      </nav>
+      {% endif %}
+    </aside>
+    {% endif %}
+
+    <div class="thx-main">
+      {% set cac_dong = facts|selectattr('v')|list %}
+      {% if cac_dong %}
+      <dl class="thx-facts" aria-label="Thông tin chung">
+        {% for f in cac_dong %}
+        <div><dt>{{ f.k }}</dt><dd>{% if f.url %}<a class="tk-link" href="{{ f.url }}">{{ f.v }}</a>{% else %}{{ f.v }}{% endif %}</dd></div>
+        {% endfor %}
+      </dl>
+      {% endif %}
+
+      {% for s in sections %}
+      <section class="thx-sec thx-sec--n{% if s.tone == 'cctd' %} thx-sec--box lvl-chong_chi_dinh{% elif s.tone == 'tt' %} thx-sec--box lvl-trung_binh{% endif %}" id="{{ s.id }}" aria-labelledby="{{ s.id }}-h">
+        <h2 class="thx-h" id="{{ s.id }}-h">{{ s.ten }}</h2>
+        <div class="thx-rich">
+          {% if s.subs %}
+            {% for tieu_de, html in s.subs %}
+            <h3>{{ tieu_de }}</h3>
+            {% if html %}<div>{{ html | safe }}</div>{% else %}<p class="thx-empty">Chưa cập nhật.</p>{% endif %}
+            {% endfor %}
+          {% elif s.html %}{{ s.html | safe }}
+          {% else %}<p class="thx-empty">Chưa cập nhật.</p>{% endif %}
+        </div>
+      </section>
+      {% endfor %}
+
+      {% if not co_muc and rong_msg %}<p class="thx-empty thx-empty--page">{{ rong_msg }}</p>{% endif %}
+
+      {% if nguon %}
+      <section class="thx-sec thx-ref" aria-labelledby="thx-nguon-h">
+        <h2 class="thx-h thx-h--s" id="thx-nguon-h">Nguồn tham khảo</h2>
+        <ul>{% for n in nguon %}<li>{% if n.url %}<a class="tk-link" href="{{ n.url | chuan_hoa_url }}" target="_blank" rel="noopener">{{ n.text or n.url }}</a>{% else %}{{ n.text }}{% endif %}</li>{% endfor %}</ul>
+      </section>
+      {% endif %}
+
+      {% if cung or tuong_tac %}
+      <section class="thx-sec thx-rel" aria-labelledby="thx-lq-h">
+        <h2 class="thx-h thx-h--s" id="thx-lq-h">Xem thêm</h2>
+        {% if cung %}
+        <p class="thx-rel__t">Thuốc cùng hoạt chất</p>
+        <ul class="tk-chips">{% for t, url in cung %}<li><a href="{{ url }}">{{ t }}</a></li>{% endfor %}</ul>
+        {% endif %}
+        {% if tuong_tac %}
+        <p class="thx-rel__t">Tra cứu tương tác thuốc</p>
+        <ul class="tk-chips">{% for hc in tuong_tac %}<li><a href="{{ url_for('ttt.index', q=hc) }}">Tương tác của {{ hc }}</a></li>{% endfor %}</ul>
+        {% endif %}
+      </section>
+      {% endif %}
+    </div>
+  </div>
+</article>
+{%- endmacro %}

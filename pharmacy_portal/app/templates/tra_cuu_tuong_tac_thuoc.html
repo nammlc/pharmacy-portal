@@ -8,12 +8,11 @@
 {% set thu_tu = ['chong_chi_dinh', 'nang', 'trung_binh', 'nhe'] %}
 {% set nhan = {'nhe':'Nhẹ','trung_binh':'Trung bình','nang':'Nghiêm trọng','chong_chi_dinh':'Chống chỉ định'} %}
 {% set bac = {'nhe':1,'trung_binh':2,'nang':3,'chong_chi_dinh':4} %}
-<section class="tk-head"><div class="tk-wrap">
+<section class="tk-head ttt-head"><div class="tk-wrap">
   <p class="tk-crumb">Tra cứu</p>
   <h1 class="tk-h1">Tương tác thuốc</h1>
   <p class="tk-lead">Mức độ, cơ chế và hướng xử trí khi hai hoạt chất dùng đồng thời. Gõ tên hoạt chất hoặc tên biệt dược.</p>
 </div></section>
-{% set bl_ten = 'Tương tác thuốc' %}{% include "_bao_loi.html" %}
 
 <div class="tk-wrap tk-searchrow">
   <form class="ttt-form" role="search" method="get" action="{{ url_for('ttt.index') }}#ket-qua">
@@ -26,7 +25,8 @@
                data-goi-y-url="{{ url_for('ttt.goi_y') }}">
       </div>
     </div>
-    <div class="ttt-field" data-goi-y-khung>
+    {# Ô thứ hai chỉ hiện SAU KHI đã tra cứu (Enter hoặc nút Tra cứu → URL có ?q=), không hiện khi đang gõ #}
+    <div class="ttt-field" data-goi-y-khung{% if not tu_khoa %} hidden{% endif %}>
       <label for="ttt-q2">Hoạt chất thứ hai <span class="ttt-opt">không bắt buộc</span></label>
       <div class="ttt-input">
         {{ ic('plus', 20) }}
@@ -65,31 +65,18 @@
   </div>
 
   {% if pt.items %}
-  <table class="result-table ttt-table">
-    <thead>
-      <tr>
-        <th scope="col">Cặp hoạt chất</th>
-        <th scope="col">Mức độ</th>
-        <th scope="col">Hậu quả lâm sàng</th>
-        <th scope="col">Xử trí</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for item in pt.items %}
-      <tr class="ttt-row lvl-{{ item.muc_do }}">
-        <td data-nhan="Cặp hoạt chất" class="ttt-pair">
-          <a class="ttt-pair-link" href="{{ url_for('ttt.chi_tiet', tt_id=item.id, page=pt.page, **tham_so) }}">
-            <strong>{{ item.hoat_chat_a.ten_hoat_chat }}</strong><span class="ttt-plus" aria-label="kết hợp với">+</span><strong>{{ item.hoat_chat_b.ten_hoat_chat }}</strong>
-            <span class="ttt-more">Xem chi tiết {{ ic('arrow', 16) }}</span>
-          </a>
-        </td>
-        <td data-nhan="Mức độ"><span class="ttt-badge"><span class="lv-meter lv-n{{ bac.get(item.muc_do, 1) }}" aria-hidden="true"><i></i><i></i><i></i><i></i></span>{{ nhan.get(item.muc_do, item.muc_do) }}</span></td>
-        <td data-nhan="Hậu quả lâm sàng" class="rich-content">{{ (item.hau_qua_lam_sang | safe) if item.hau_qua_lam_sang else '—' }}</td>
-        <td data-nhan="Xử trí" class="rich-content">{{ (item.xu_tri | safe) if item.xu_tri else '—' }}</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  {# Danh sách gọn: mỗi dòng là MỘT liên kết (cặp hoạt chất + mức độ) → bấm là sang thẳng trang chi tiết #}
+  <ol class="ttx-list">
+    {% for item in pt.items %}
+    <li>
+      <a class="ttx-row lvl-{{ item.muc_do }}" href="{{ url_for('ttt.chi_tiet', tt_id=item.id, page=pt.page, **tham_so) }}">
+        <span class="ttx-pair"><strong>{{ item.hoat_chat_a.ten_hoat_chat }}</strong><span class="ttx-plus" aria-hidden="true">+</span><strong>{{ item.hoat_chat_b.ten_hoat_chat }}</strong></span>
+        <span class="ttt-badge ttx-badge"><span class="lv-meter lv-n{{ bac.get(item.muc_do, 1) }}" aria-hidden="true"><i></i><i></i><i></i><i></i></span>{{ nhan.get(item.muc_do, item.muc_do) }}</span>
+        <span class="ttx-chev" aria-hidden="true">{{ ic('chevron', 20) }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ol>
   {% set phan_trang = pt %}
   {% set endpoint = 'ttt.index' %}
   {% set args = tham_so_trang %}
@@ -123,4 +110,5 @@
   </div>
   {% endif %}
 </div>
+{% set bl_ten = 'Tương tác thuốc' %}{% include "_bao_loi.html" %}
 {% endblock %}

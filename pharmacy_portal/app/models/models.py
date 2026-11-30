@@ -281,7 +281,9 @@ class ThongTinThuoc(db.Model):
     phu_nu_co_thai_cho_con_bu = db.Column(db.Text)
     nguon_tham_khao = db.Column(db.String(255))
 
-    thuoc = db.relationship("Thuoc", backref="thong_tin_chi_tiet", uselist=False)
+    # Quan hệ 1-1: thuoc.thong_tin_chi_tiet là MỘT đối tượng ThongTinThuoc (hoặc None).
+    # Trước đây uselist=False đặt ở phía many-to-one nên backref vẫn là DANH SÁCH và trang chi tiết không đọc được dữ liệu.
+    thuoc = db.relationship("Thuoc", backref=db.backref("thong_tin_chi_tiet", uselist=False))
 
 
 class ThongTinBenhNhan(db.Model):

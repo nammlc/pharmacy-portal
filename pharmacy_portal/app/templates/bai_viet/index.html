@@ -47,61 +47,59 @@
 
 {% else %}
 
-{# ===== Slide 3 bài ưu tiên: ảnh đại diện lớn; 1/3 phía dưới ảnh là lớp phủ chứa tiêu đề; nút ‹ › hai bên;
-        mỗi bài có một thanh thời gian chạy riêng. Cả slide bấm vào là mở bài. ===== #}
-{% if slide_bai %}
-{% set n = slide_bai|length %}
-<section class="tk-wrap bvx-hero" aria-roledescription="carousel" aria-label="Bài viết nổi bật" data-bvx-slider data-ms="7000">
-  <div class="bvx-hero__stage" aria-live="off">
-    {% for bv in slide_bai %}
-    <article class="bvx-slide {{ 'is-active' if loop.first }}" role="group" aria-roledescription="slide" aria-label="{{ loop.index }} trên {{ n }}"
-             {% if not loop.first %}aria-hidden="true" inert{% endif %}>
-      <div class="bvx-slide__pic">{{ anh(bv, ic, loop.first) }}</div>
-      <div class="bvx-slide__cap">
-        <div class="bvx-slide__row">
-          {% if bv.danh_muc %}<span class="bvx-cat bvx-cat--dark">{{ bv.danh_muc.ten }}</span>{% endif %}
-          <span class="bvx-slide__meta">{{ ngay(bv) }}{% if bv.luot_xem %} · {{ bv.luot_xem }} lượt xem{% endif %}</span>
+{# ===== Hàng đầu: slide (trái) + Chuyên mục / Đọc nhiều (phải); bên dưới là "Mới đăng" rộng hết cỡ.
+        Trên điện thoại xếp dọc: slide → Mới đăng → Chuyên mục / Đọc nhiều. ===== #}
+{% if slide_bai or bai_phu or bai_doc_nhieu or danh_sach_danh_muc %}
+<div class="tk-wrap bvx-top{% if not slide_bai %} bvx-top--solo{% endif %}">
+
+  {# Slide 3 bài ưu tiên: ảnh hiển thị ĐẦY ĐỦ theo đúng tỉ lệ gốc (khung ôm sát ảnh, không cắt, không dải thừa trên/dưới),
+     tiêu đề nằm DƯỚI ảnh; nút ‹ › nằm trên ảnh; mỗi bài có một thanh thời gian chạy riêng. Cả slide bấm vào là mở bài. #}
+  {% if slide_bai %}
+  {% set n = slide_bai|length %}
+  <section class="bvx-hero" aria-roledescription="carousel" aria-label="Bài viết nổi bật" data-bvx-slider data-ms="7000">
+    <div class="bvx-hero__stage" aria-live="off">
+      {% for bv in slide_bai %}
+      <article class="bvx-slide {{ 'is-active' if loop.first }}" role="group" aria-roledescription="slide" aria-label="{{ loop.index }} trên {{ n }}"
+               {% if not loop.first %}aria-hidden="true" inert{% endif %}>
+        <div class="bvx-slide__pic">
+          {{ anh(bv, ic, loop.first) }}
+          {% if n > 1 %}
+          {# Mỗi slide có bộ nút riêng để luôn nằm giữa chiều cao ảnh của chính slide đó; slide không hiện thì inert nên không bị đọc/focus trùng #}
+          <button type="button" class="bvx-nav bvx-nav--prev" data-act="prev" aria-label="Bài trước"><svg viewBox="0 0 16 16" width="20" height="20" fill="none" aria-hidden="true"><path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button type="button" class="bvx-nav bvx-nav--next" data-act="next" aria-label="Bài sau"><svg viewBox="0 0 16 16" width="20" height="20" fill="none" aria-hidden="true"><path d="m6 3 5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          {% endif %}
         </div>
-        <h2 class="bvx-slide__title"><a href="{{ url_for('bv.chi_tiet', slug=bv.slug) }}">{{ bv.tieu_de }}</a></h2>
+        <div class="bvx-slide__cap">
+          <div class="bvx-slide__row">
+            {{ nhan_dm(bv) }}
+            <span class="bvx-slide__meta">{{ ngay(bv) }}{% if bv.luot_xem %} · {{ bv.luot_xem }} lượt xem{% endif %}</span>
+          </div>
+          <h2 class="bvx-slide__title"><a href="{{ url_for('bv.chi_tiet', slug=bv.slug) }}">{{ bv.tieu_de }}</a></h2>
+        </div>
+      </article>
+      {% endfor %}
+
+      {% if n > 1 %}
+      {# thanh thời gian: mỗi bài một đoạn, đoạn của bài đang hiện sẽ chạy đầy trong 7 giây rồi tự sang bài kế #}
+      <div class="bvx-timer">
+        {% for bv in slide_bai %}<button type="button" class="bvx-dot {{ 'is-active' if loop.first }}" data-i="{{ loop.index0 }}" aria-label="Xem bài {{ loop.index }}: {{ bv.tieu_de }}" {% if loop.first %}aria-current="true"{% endif %}><i></i></button>{% endfor %}
       </div>
-    </article>
-    {% endfor %}
-
-    {% if n > 1 %}
-    <button type="button" class="bvx-nav bvx-nav--prev" data-act="prev" aria-label="Bài trước"><svg viewBox="0 0 16 16" width="20" height="20" fill="none" aria-hidden="true"><path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <button type="button" class="bvx-nav bvx-nav--next" data-act="next" aria-label="Bài sau"><svg viewBox="0 0 16 16" width="20" height="20" fill="none" aria-hidden="true"><path d="m6 3 5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <button type="button" class="bvx-play" data-act="toggle" aria-label="Tạm dừng tự chuyển" data-pause="Tạm dừng tự chuyển" data-play="Tiếp tục tự chuyển">
-      <svg class="i-pause" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><rect x="3.5" y="3" width="3" height="10" rx="1"/><rect x="9.5" y="3" width="3" height="10" rx="1"/></svg>
-      <svg class="i-play" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M4.5 3v10l8-5z"/></svg>
-    </button>
-    {# thanh thời gian: mỗi bài một đoạn, đoạn của bài đang hiện sẽ chạy đầy trong 7 giây rồi tự sang bài kế #}
-    <div class="bvx-timer">
-      {% for bv in slide_bai %}<button type="button" class="bvx-dot {{ 'is-active' if loop.first }}" data-i="{{ loop.index0 }}" aria-label="Xem bài {{ loop.index }}: {{ bv.tieu_de }}" {% if loop.first %}aria-current="true"{% endif %}><span class="bvx-dot__n" aria-hidden="true">0{{ loop.index }}</span><i></i></button>{% endfor %}
+      {% endif %}
     </div>
-    {% endif %}
-  </div>
-</section>
-{% endif %}
+  </section>
+  {% endif %}
 
-{# ===== Mới đăng (trái) + Đọc nhiều / Chuyên mục (phải) ===== #}
-{% if bai_phu or bai_doc_nhieu %}
-<div class="tk-wrap bvx-split">
+  {# Mới đăng: rộng hết cỡ, chia 2 cột trên máy tính #}
+  {% if bai_phu %}
   <section class="bvx-feed" aria-labelledby="bvx-moi">
     <h2 class="bvx-h" id="bvx-moi">Mới đăng</h2>
-    {% if bai_phu %}<div class="bvx-rows">{% for bv in bai_phu %}{{ hang(bv, ic) }}{% endfor %}</div>
-    {% else %}<p class="tk-muted">Chưa có thêm bài viết nào.</p>{% endif %}
+    <div class="bvx-rows">{% for bv in bai_phu %}{{ hang(bv, ic) }}{% endfor %}</div>
   </section>
-  <aside class="bvx-aside">
-    {% if bai_doc_nhieu %}
-    <section aria-labelledby="bvx-nhieu">
-      <h2 class="bvx-h bvx-h--sm" id="bvx-nhieu">Đọc nhiều</h2>
-      <ol class="bvx-rank">
-        {% for bv in bai_doc_nhieu %}
-        <li><a href="{{ url_for('bv.chi_tiet', slug=bv.slug) }}"><span class="bvx-rank__no" aria-hidden="true">{{ loop.index }}</span><span class="bvx-rank__t">{{ bv.tieu_de }}<small>{{ bv.luot_xem }} lượt xem</small></span></a></li>
-        {% endfor %}
-      </ol>
-    </section>
-    {% endif %}
+  {% endif %}
+
+  {# Cột phải: Chuyên mục (trên) + Đọc nhiều #}
+  {% if danh_sach_danh_muc or bai_doc_nhieu %}
+  <aside class="bvx-aside" aria-label="Chuyên mục và bài đọc nhiều">
     {% if danh_sach_danh_muc %}
     <section aria-labelledby="bvx-cm">
       <h2 class="bvx-h bvx-h--sm" id="bvx-cm">Chuyên mục</h2>
@@ -112,7 +110,18 @@
       </ul>
     </section>
     {% endif %}
+    {% if bai_doc_nhieu %}
+    <section aria-labelledby="bvx-nhieu">
+      <h2 class="bvx-h bvx-h--sm" id="bvx-nhieu">Đọc nhiều</h2>
+      <ol class="bvx-rank">
+        {% for bv in bai_doc_nhieu %}
+        <li><a href="{{ url_for('bv.chi_tiet', slug=bv.slug) }}"><span class="bvx-rank__no" aria-hidden="true">{{ loop.index }}</span><span class="bvx-rank__t">{{ bv.tieu_de }}<small>{{ bv.luot_xem }} lượt xem</small></span></a></li>
+        {% endfor %}
+      </ol>
+    </section>
+    {% endif %}
   </aside>
+  {% endif %}
 </div>
 {% endif %}
 

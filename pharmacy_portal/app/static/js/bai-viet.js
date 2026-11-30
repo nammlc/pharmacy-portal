@@ -10,15 +10,37 @@
     var slides = [].slice.call(root.querySelectorAll('.bvx-slide'));
     var dots = [].slice.call(root.querySelectorAll('.bvx-dot'));
     var stage = root.querySelector('.bvx-hero__stage');
-    var toggle = root.querySelector('[data-act="toggle"]');
+    var toggles = [].slice.call(root.querySelectorAll('[data-act="toggle"]'));   // mỗi slide có bộ nút riêng (nằm giữa ảnh của slide đó)
     if (slides.length < 2) return;
 
     var ms = parseInt(root.getAttribute('data-ms'), 10) || 7000;
-    var cur = 0, timer = null, userPaused = false, hover = false, focusIn = false, touchX = null;
+    var cur = 0, timer = null, userPaused = false, hover = false, focusIn = false, touchX = null, inView = true, animT = null;
     root.style.setProperty('--bvx-ms', ms + 'ms');
     if (reduce) root.setAttribute('data-static', '');
 
-    function running() { return !reduce && !userPaused && !hover && !focusIn && !document.hidden; }
+    function running() { return !reduce && !userPaused && !hover && !focusIn && !document.hidden && inView; }
+
+    /* Khung slide co/giãn theo slide ĐANG HIỆN (ảnh giữ đúng tỉ lệ nên mỗi slide cao khác nhau) để không có khoảng trắng thừa.
+       Chỉ chạy hiệu ứng trong lúc đổi slide; còn khi ảnh tải xong / đổi cỡ cửa sổ thì cập nhật ngay không animation. */
+    function fit() {
+      var a = slides[cur];
+      if (!a || !stage) return;
+      stage.style.height = (a.offsetHeight + (stage.offsetHeight - stage.clientHeight)) + 'px';
+    }
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(function (es) { if (es.some(function (e) { return e.target === slides[cur]; })) fit(); });
+      slides.forEach(function (sl) { ro.observe(sl); });
+    }
+    window.addEventListener('resize', fit);
+
+    // Chỉ tự chuyển slide khi slide đang nằm trong màn hình: tránh làm trang giật khi người đọc đã cuộn xuống phần bên dưới
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        inView = es[0].isIntersecting;
+        if (inView) restartBar();
+        schedule();
+      }, { threshold: 0.2 }).observe(root);
+    }
 
     function restartBar() {                       // chạy lại thanh tiến độ của chấm đang chọn
       var d = dots[cur];
@@ -34,8 +56,12 @@
         root.setAttribute('data-paused', '');
       }
     }
-    function show(i, byUser) {
+    function show(i, byUser, first) {
       cur = (i + slides.length) % slides.length;
+      if (!first && stage && !reduce) {              // bật animation chiều cao đúng trong lúc đổi slide
+        stage.classList.add('is-anim');
+        clearTimeout(animT); animT = setTimeout(function () { stage.classList.remove('is-anim'); }, 450);
+      }
       slides.forEach(function (s, k) {
         var on = k === cur;
         s.classList.toggle('is-active', on);
@@ -49,17 +75,25 @@
         else d.removeAttribute('aria-current');
       });
       if (stage) stage.setAttribute('aria-live', byUser || !running() ? 'polite' : 'off');
+      fit();
       schedule();
     }
 
     dots.forEach(function (d) { d.addEventListener('click', function () { show(parseInt(d.getAttribute('data-i'), 10), true); }); });
-    var prev = root.querySelector('[data-act="prev"]'), next = root.querySelector('[data-act="next"]');
-    if (prev) prev.addEventListener('click', function () { show(cur - 1, true); });
-    if (next) next.addEventListener('click', function () { show(cur + 1, true); });
-    if (toggle) toggle.addEventListener('click', function () {
-      userPaused = !userPaused;
-      toggle.setAttribute('aria-label', toggle.getAttribute(userPaused ? 'data-play' : 'data-pause'));
-      restartBar(); schedule();
+    // Sau khi bấm ‹ ›, slide cũ thành inert nên trả focus về đúng nút cùng loại trên slide mới (người dùng bàn phím không bị mất chỗ)
+    function dichVaGiuFocus(act, delta) {
+      show(cur + delta, true);
+      var b = slides[cur].querySelector('[data-act="' + act + '"]');
+      if (b) b.focus({ preventScroll: true });
+    }
+    root.querySelectorAll('[data-act="prev"]').forEach(function (b) { b.addEventListener('click', function () { dichVaGiuFocus('prev', -1); }); });
+    root.querySelectorAll('[data-act="next"]').forEach(function (b) { b.addEventListener('click', function () { dichVaGiuFocus('next', 1); }); });
+    toggles.forEach(function (t) {
+      t.addEventListener('click', function () {
+        userPaused = !userPaused;
+        toggles.forEach(function (x) { x.setAttribute('aria-label', x.getAttribute(userPaused ? 'data-play' : 'data-pause')); });
+        restartBar(); schedule();
+      });
     });
 
     root.addEventListener('mouseenter', function () { hover = true; schedule(); });
@@ -78,7 +112,7 @@
       var dx = e.clientX - touchX; touchX = null;
       if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1), true);
     });
-    show(0);
+    show(0, false, true);
   });
 
   /* ---------------- Trang chi tiết: mục lục, sao chép liên kết, in ---------------- */

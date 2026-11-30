@@ -1,0 +1,58 @@
+/* ============================================================
+   VỀ CHÚNG TÔI · bố cục: đầu trang 2 cột → ảnh → giới thiệu 2 cột → sứ mệnh/tầm nhìn 2 thẻ → ảnh → liên hệ 2 cột
+   Dùng token của taste.css và màu trang --pc / --pc2 (taste-mau.css). Không hiệu ứng khi cuộn.
+   ============================================================ */
+
+/* khoảng cách giữa các khối: gọn hơn .tk-section mặc định (120px) */
+.vct-sec { padding: var(--s-8) 0 var(--s-7); }
+.vct-sec--tight { padding: 0 0 var(--s-8); }
+
+/* ---------- đầu trang ---------- */
+.vct-head { padding-bottom: var(--s-7); }
+.vct-head__grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--s-5) var(--s-8); align-items: end; }
+.vct-head .tk-h1 { max-width: 14ch; }
+.vct-head__lead { margin: 0; max-width: 44ch; color: color-mix(in srgb, var(--p-ink) 80%, var(--p-bg)); }
+.vct-pic { margin-top: var(--s-7); }
+.vct-pic--2 { margin-top: 0; }
+.vct-pic .tk-frame { aspect-ratio: 21 / 9; border: 1px solid var(--tk-line); }
+
+/* ---------- giới thiệu: tiêu đề trái, nội dung phải ---------- */
+.vct-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--s-5) var(--s-8); align-items: start; }
+.vct-split__h { position: sticky; top: calc(var(--nav) + var(--s-5)); }
+.vct-prose { max-width: 66ch; }
+.vct-prose p { margin: 0 0 1.1em; font-size: 18.5px; line-height: 1.75; color: #232b36; overflow-wrap: anywhere; }
+.vct-prose p:last-child { margin-bottom: 0; }
+.vct-prose p:first-child { font-family: var(--font-display); font-size: clamp(21px, .5vw + 18px, 25px); line-height: 1.5; color: var(--p-ink); }
+
+/* ---------- sứ mệnh / tầm nhìn: hai thẻ cao bằng nhau ---------- */
+.vct-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gutter); }
+.vct-card { padding: var(--s-6); background: #fff; border: 1px solid var(--tk-line); border-top: 4px solid var(--pc); border-radius: var(--r-lg); }
+.vct-card--b { border-top-color: var(--pc2); }
+.vct-card h2 { margin-bottom: var(--s-3); }
+.vct-card p { margin: 0; font-size: 18px; line-height: 1.65; max-width: 46ch; overflow-wrap: anywhere; }
+
+/* ---------- liên hệ ---------- */
+.vct-contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--s-5) var(--s-8); align-items: start; padding-top: var(--s-6); border-top: 2px solid var(--p-ink); }
+.vct-contact__name { margin: var(--s-4) 0 0; font-family: var(--font-display); font-size: 26px; line-height: 1.2; color: var(--p-ink); }
+.vct-contact__role { margin: var(--s-1) 0 0; font-size: 16px; color: var(--p-muted); }
+.vct-contact__list { list-style: none; margin: 0; padding: 0; max-width: 640px; }
+.vct-contact__list li { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: var(--s-4); padding: var(--s-4) 0; border-bottom: 1px solid var(--tk-line); font-size: 18px; line-height: 1.5; }
+.vct-contact__list li:first-child { padding-top: 0; }
+.vct-contact__list .k { font-size: 15px; color: var(--p-muted); padding-top: 3px; }
+.vct-contact__list a, .vct-contact__list span:not(.k) { overflow-wrap: anywhere; }
+.vct-note { margin: var(--s-7) 0 0; max-width: 66ch; padding-left: var(--s-4); border-left: 3px solid var(--tk-line-strong); font-size: 14.5px; line-height: 1.6; color: var(--p-muted); }
+
+/* ---------- máy tính bảng / điện thoại: một cột ---------- */
+@media (max-width: 900px) {
+  .vct-head__grid, .vct-split, .vct-cards, .vct-contact { grid-template-columns: minmax(0, 1fr); }
+  .vct-split__h { position: static; }
+  .vct-pic .tk-frame { aspect-ratio: 4 / 3; }
+  .vct-sec { padding: var(--s-7) 0 var(--s-6); }
+  .vct-sec--tight { padding-bottom: var(--s-7); }
+}
+@media (max-width: 640px) {
+  .vct-prose p { font-size: 17px; }
+  .vct-card { padding: var(--s-5); }
+  .vct-contact__list li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .vct-contact__list .k { padding-top: 0; }
+}

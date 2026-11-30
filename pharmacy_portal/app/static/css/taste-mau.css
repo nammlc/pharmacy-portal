@@ -23,7 +23,8 @@
 
 /* ---------- đầu trang: hai hình khối mờ đứng yên, giống nền hero trang chủ ---------- */
 .pg .tk-head { position: relative; isolation: isolate; }
-.pg .tk-head { z-index: 3; }
+/* z-index phải CAO HƠN thanh màu đầu thẻ (.tk-drug::before = 3), nếu không thanh đó xuyên qua danh sách gợi ý của ô tìm kiếm */
+.pg .tk-head { z-index: 10; }
 .pg .tk-head::before, .pg .tk-head::after { content: ""; position: absolute; z-index: -1; border-radius: 50%; filter: blur(70px); pointer-events: none; }
 .pg .tk-head::before { width: 420px; height: 420px; left: -120px; top: -140px; background: color-mix(in srgb, var(--pc) 55%, #fff); opacity: .30; }
 .pg .tk-head::after { width: 380px; height: 380px; right: -110px; top: -40px; background: color-mix(in srgb, var(--pc2) 50%, #fff); opacity: .24; }
