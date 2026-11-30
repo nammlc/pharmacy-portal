@@ -163,8 +163,8 @@
   margin-bottom: 10px;
 }
 .vct-anh-preview img {
-  max-width: 100%; max-height: 180px; border-radius: 8px;
-  border: 1px solid var(--line-200); object-fit: cover; display: block;
+  width: auto; height: auto; max-width: 100%; max-height: 180px; border-radius: 8px;
+  border: 1px solid var(--line-200); object-fit: contain; display: block;   /* hiện NGUYÊN ảnh, không cắt */
 }
 .vct-xoa-anh {
   display: inline-flex; align-items: center; gap: 6px;
@@ -173,8 +173,8 @@
 }
 .vct-file-hint { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
 .vct-preview-img {
-  max-width: 100%; max-height: 160px; border-radius: 8px;
-  border: 1px solid var(--line-200); object-fit: cover;
+  width: auto; height: auto; max-width: 100%; max-height: 160px; border-radius: 8px;
+  border: 1px solid var(--line-200); object-fit: contain;
   margin-top: 8px;
 }
 @media (max-width: 640px) {
