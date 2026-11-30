@@ -111,19 +111,52 @@
 .thx-rel__t { margin: var(--s-4) 0 var(--s-2); font-size: 15px; font-weight: 500; color: var(--p-ink); }
 .thx-rel__t:first-of-type { margin-top: 0; }
 
-/* ---------- máy tính bảng / điện thoại: ảnh nhỏ → mục lục thanh cuộn ngang → nội dung ---------- */
+/* ---------- máy tính bảng / điện thoại: ảnh → THANH MỤC LỤC DÍNH → nội dung ----------
+   Mục lục là thanh chip một hàng, cuộn ngang, DÍNH ngay dưới menu suốt bài (dừng khi hết phần nội dung).
+   Để dính được theo cả bài, .thx-aside và .thx-aside__dinh chuyển sang display: contents: ảnh và mục lục trở thành ô lưới
+   của .thx-grid (cao bằng cả bài) thay vì nằm trong khối aside chỉ cao bằng ảnh + mục lục. */
 @media (max-width: 1100px) {
-  .thx-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "aside" "main"; gap: var(--s-6); padding-top: var(--s-4); }
-  .thx-grid--solo { grid-template-areas: "main"; }
-  .thx-aside__dinh { position: static; gap: var(--s-4); }
+  :root { --toc-h: 53px; }   /* = chiều cao thanh dính: chip 40 + đệm 6 x 2 + viền 1 */
+  /* nhảy neo: mục nằm ngay dưới menu + thanh mục lục (thx-ct.js đọc đúng giá trị này để biết mục đang đọc) */
+  html:has(.thx-toc) { scroll-padding-top: calc(var(--nav) + var(--toc-h) + 14px); }
+  .thx-grid, .thx-grid--solo { grid-template-columns: minmax(0, 1fr); grid-template-areas: none; gap: var(--s-4); padding-top: var(--s-4); }
+  .thx-main { grid-area: auto; }
+  .thx-aside, .thx-aside__dinh { display: contents; }
   .thx-pic { aspect-ratio: 4 / 3; max-height: 360px; }
   .thx-pic__btn { padding: var(--s-3); }
-  .thx-toc { padding: 0; border: 0; }
+
+  .thx-toc { position: sticky; top: var(--nav); z-index: 30; margin-inline: calc(-1 * var(--gut)); padding: 6px 0; border: 0; border-bottom: 1px solid transparent;
+    background: transparent; transition: background-color 160ms var(--ease), border-color 160ms var(--ease), box-shadow 160ms var(--ease); }
+  .thx-toc.is-stuck { background: color-mix(in srgb, var(--p-bg) 94%, transparent); -webkit-backdrop-filter: saturate(1.4) blur(10px); backdrop-filter: saturate(1.4) blur(10px);
+    border-bottom-color: var(--tk-line); box-shadow: 0 8px 16px -12px rgba(29, 37, 48, .45); }
   .thx-toc__h { display: none; }
-  /* mục lục xuống dòng, không cuộn ngang: không có chip nào bị cắt ở mép phải */
-  .thx-toc__list { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: 0; padding: 0; }
-  .thx-toc__list a { margin: 0; padding: 8px 14px; min-height: 44px; align-items: center; border: 1px solid var(--tk-line-strong); border-radius: 22px; background: #fff; color: var(--p-ink); }
-  .thx-toc__list a[aria-current="true"] { border-color: var(--pc, var(--p-accent)); background: color-mix(in srgb, var(--pc, var(--p-accent)) 10%, #fff); }
+
+  /* một hàng chip cuộn ngang, chip đầu thẳng lề với nội dung, mép mờ dần khi còn chip bị che */
+  .thx-toc__list { position: relative; display: flex; flex-wrap: nowrap; gap: var(--s-2); margin: 0; padding: 0 var(--gut); overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity; scroll-padding-inline: var(--gut); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .thx-toc__list::-webkit-scrollbar { display: none; }
+  .thx-toc.co-phai .thx-toc__list { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
+  .thx-toc.co-trai .thx-toc__list { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent); }
+  .thx-toc.co-trai.co-phai .thx-toc__list { -webkit-mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent); }
+
+  /* màu của chip: mặc định theo màu trang (--pc); Chống chỉ định đỏ, Thận trọng cam (khớp khối nhấn mạnh bên dưới) */
+  .thx-toc__list li { --tc: var(--pc, var(--p-accent)); --tcd: color-mix(in srgb, var(--tc) 68%, var(--p-ink)); flex: none; scroll-snap-align: start; }
+  .thx-toc__li--cctd { --tc: var(--level-cctd); }
+  .thx-toc__li--tt { --tc: var(--level-trungbinh); }
+  .thx-toc__list a { position: relative; display: inline-flex; align-items: center; gap: 8px; margin: 0; min-height: 40px; padding: 0 16px 0 6px; white-space: nowrap;
+    border: 1px solid color-mix(in srgb, var(--tc) 32%, var(--tk-line-strong)); border-radius: 999px; background: #fff; color: var(--p-ink);
+    font-size: 14.5px; font-weight: 500; line-height: 1; -webkit-tap-highlight-color: transparent;
+    transition: background-color 140ms var(--ease), border-color 140ms var(--ease), box-shadow 140ms var(--ease), transform var(--m-press) var(--ease); }
+  .thx-toc__list a::after { content: ""; position: absolute; inset: -2px; }   /* vùng chạm đủ 44px */
+  .thx-toc__list a::before { content: counter(toc); display: grid; place-items: center; width: 28px; height: 28px; min-width: 0; border-radius: 50%; flex: none;
+    background: color-mix(in srgb, var(--tc) 13%, #fff); color: var(--tcd); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; transition: background-color 140ms var(--ease), color 140ms var(--ease); }
+  .thx-toc__list a:active { transform: scale(.97); }
+  .thx-toc__list a[aria-current="true"] { background: color-mix(in srgb, var(--tc) 12%, #fff); border-color: var(--tc); box-shadow: inset 0 0 0 1px var(--tc); font-weight: 600; }
+  .thx-toc__list a[aria-current="true"]::before { background: var(--tcd); color: #fff; }
+  /* tên rút gọn cho chip (nếu có): chữ đầy đủ vẫn có cho trình đọc màn hình */
+  .thx-toc__s { display: none; }
+  .thx-toc__list a.has-short .thx-toc__s { display: inline; }
+  .thx-toc__list a.has-short .thx-toc__t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 @media (max-width: 640px) {
   .thx-pic { aspect-ratio: 1 / 1; max-height: none; }

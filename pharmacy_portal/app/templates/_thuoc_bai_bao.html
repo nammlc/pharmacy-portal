@@ -1,9 +1,9 @@
 {# Bố cục chi tiết thuốc kiểu CHUYÊN KHẢO / BÀI BÁO, dùng chung cho 3 trang: Danh mục thuốc, Nhà thuốc BV, Thông tin thuốc.
    Cấu trúc: tiêu đề + hoạt chất → bảng "Thông tin chung" → các mục đánh số trong MỘT cột đọc → nguồn, liên quan.
-   Bên phải (máy tính): ảnh thuốc + mục lục dính, tự tô đậm mục đang đọc. Điện thoại: ảnh nhỏ rồi mục lục dạng thanh cuộn ngang.
+   Bên phải (máy tính): ảnh thuốc + mục lục dính, tự tô đậm mục đang đọc. Điện thoại: ảnh nhỏ rồi mục lục là thanh chip cuộn ngang, DÍNH dưới menu suốt bài.
 
    Dùng:  {% import "_thuoc_bai_bao.html" as bb %}  {{ bb.trang(crumbs=[(nhãn, url)], ten=..., phu=..., anh=..., facts=[{k, v, url}],
-            sections=[{id, ten, html, subs:[(tiêu đề nhỏ, html)], tone:'cctd'|'tt'}], nguon=[{text, url}], cung=[(tên, url)],
+            sections=[{id, ten, ngan(tên rút gọn cho chip trên điện thoại, tuỳ chọn), html, subs:[(tiêu đề nhỏ, html)], tone:'cctd'|'tt'}], nguon=[{text, url}], cung=[(tên, url)],
             tuong_tac=[tên hoạt chất], rong_msg='…') }}
    - Mục nào chưa có nội dung vẫn HIỆN với "Chưa cập nhật." (thiếu mục "Chống chỉ định" không được hiểu nhầm là không có chống chỉ định).
    - html của mục là HTML đã làm sạch lúc lưu ở trang admin (lam_sach_html), nên in bằng | safe như trước đây. #}
@@ -36,7 +36,7 @@
         {% if co_muc %}
         <nav class="thx-toc" aria-label="Mục lục">
           <p class="thx-toc__h">Nội dung</p>
-          <ol class="thx-toc__list">{% for s in sections %}<li><a href="#{{ s.id }}">{{ s.ten }}</a></li>{% endfor %}</ol>
+          <ol class="thx-toc__list">{% for s in sections %}<li{% if s.tone %} class="thx-toc__li--{{ s.tone }}"{% endif %}><a href="#{{ s.id }}"{% if s.ngan %} class="has-short"{% endif %}><span class="thx-toc__t">{{ s.ten }}</span>{% if s.ngan %}<span class="thx-toc__s" aria-hidden="true">{{ s.ngan }}</span>{% endif %}</a></li>{% endfor %}</ol>
         </nav>
         {% endif %}
       </div>
