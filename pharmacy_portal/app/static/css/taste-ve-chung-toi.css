@@ -14,7 +14,9 @@
 .vct-head__lead { margin: 0; max-width: 44ch; color: color-mix(in srgb, var(--p-ink) 80%, var(--p-bg)); }
 .vct-pic { margin-top: var(--s-7); }
 .vct-pic--2 { margin-top: 0; }
-.vct-pic .tk-frame { aspect-ratio: 21 / 9; border: 1px solid var(--tk-line); }
+/* ảnh hiển thị NGUYÊN VẸN theo tỉ lệ gốc (không cắt, không phóng to), giống ảnh hero trang chủ */
+.vct-pic .tk-frame { aspect-ratio: auto; border: 1px solid var(--tk-line); background: transparent; }
+.vct-pic .tk-frame img { height: auto; object-fit: contain; }
 
 /* ---------- giới thiệu: tiêu đề trái, nội dung phải ---------- */
 .vct-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--s-5) var(--s-8); align-items: start; }
@@ -46,7 +48,6 @@
 @media (max-width: 900px) {
   .vct-head__grid, .vct-split, .vct-cards, .vct-contact { grid-template-columns: minmax(0, 1fr); }
   .vct-split__h { position: static; }
-  .vct-pic .tk-frame { aspect-ratio: 4 / 3; }
   .vct-sec { padding: var(--s-7) 0 var(--s-6); }
   .vct-sec--tight { padding-bottom: var(--s-7); }
 }
