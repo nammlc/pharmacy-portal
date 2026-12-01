@@ -51,6 +51,15 @@
     <option value="spam">Đánh dấu spam</option><option value="xoa">Xoá</option>
   </select>
   <button type="submit" class="btn btn-outline btn-sm" onclick="return confirm('Áp dụng cho các ý kiến đã chọn?')">Áp dụng</button>
+  <button type="submit" form="xoaTatCaForm" class="btn btn-danger btn-sm" style="margin-left:auto;"
+          onclick="return confirm('XOÁ HẲN toàn bộ {{ tong }} ý kiến đang khớp bộ lọc hiện tại (tất cả các trang, không chỉ trang này)?\nKhông thể khôi phục.')">{{ ic('trash', 16) }}Xoá tất cả ({{ tong }})</button>
+</form>
+<form id="xoaTatCaForm" method="post" action="{{ url_for('admin_y_kien.xoa_tat_ca') }}" hidden>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="trang_thai" value="{{ trang_thai }}">
+  <input type="hidden" name="loai" value="{{ loai }}">
+  <input type="hidden" name="q" value="{{ q }}">
+  <input type="hidden" name="tra_loi" value="{{ tra_loi_tt }}">
 </form>
 
 {{ so_trang(trang, tong, moi_trang, trang_link('__P__'), 'ý kiến', True) }}

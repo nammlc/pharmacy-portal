@@ -51,16 +51,13 @@ def _yeu_cau_dang_nhap():
     return None
 
 
-@bp.get("/")
-def danh_sach():
-    trang_thai = request.args.get("trang_thai", "cho_duyet")
-    loai = request.args.get("loai", "")
-    q = request.args.get("q", "").strip()[:80]
-    tra_loi_tt = request.args.get("tra_loi", "")                 # "" tất cả | "chua" chưa trả lời | "da" đã trả lời
-    try:
-        trang = max(1, int(request.args.get("trang", 1)))
-    except ValueError:
-        trang = 1
+def _loc(nguon):
+    """Dựng truy vấn theo bộ lọc (trạng thái, nơi góp ý, trả lời, từ khoá) từ request.args hoặc request.form.
+    Dùng chung cho danh sách và nút «Xoá tất cả» để hai nơi luôn khớp nhau."""
+    trang_thai = nguon.get("trang_thai", "cho_duyet")
+    loai = nguon.get("loai", "")
+    q = nguon.get("q", "").strip()[:80]
+    tra_loi_tt = nguon.get("tra_loi", "")                        # "" tất cả | "chua" chưa trả lời | "da" đã trả lời
 
     truy_van = YKien.query
     if trang_thai in PH.TRANG_THAI:
@@ -69,6 +66,8 @@ def danh_sach():
         trang_thai = "tat_ca"
     if loai in PH.DOI_TUONG:
         truy_van = truy_van.filter(YKien.doi_tuong_loai == loai)
+    else:
+        loai = ""
     co_tra_loi = db.and_(YKien.tra_loi.isnot(None), YKien.tra_loi != "")
     if tra_loi_tt == "chua":
         truy_van = truy_van.filter(db.not_(co_tra_loi))
@@ -80,6 +79,16 @@ def danh_sach():
         like = f"%{q}%"
         truy_van = truy_van.filter(db.or_(YKien.ten.ilike(like), YKien.so_dien_thoai.ilike(like),
                                           YKien.noi_dung.ilike(like), YKien.doi_tuong_ten.ilike(like)))
+    return truy_van, trang_thai, loai, q, tra_loi_tt, co_tra_loi
+
+
+@bp.get("/")
+def danh_sach():
+    try:
+        trang = max(1, int(request.args.get("trang", 1)))
+    except ValueError:
+        trang = 1
+    truy_van, trang_thai, loai, q, tra_loi_tt, co_tra_loi = _loc(request.args)
     tong = truy_van.count()
     trang = min(trang, max(1, -(-tong // MOI_TRANG)))     # trang vượt quá thì lùi về trang cuối
     muc = truy_van.order_by(YKien.ngay_tao.desc(), YKien.id.desc()).offset((trang - 1) * MOI_TRANG).limit(MOI_TRANG).all()
@@ -149,3 +158,23 @@ def hang_loat():
     _ghi_sau(logs)
     flash(f"Đã xử lý {n} ý kiến.", "success")
     return redirect(request.form.get("quay_lai") or url_for("admin_y_kien.danh_sach"))
+
+
+@bp.post("/xoa-tat-ca")
+def xoa_tat_ca():
+    """Xoá HẲN mọi ý kiến khớp bộ lọc đang xem (tất cả các trang, không chỉ trang hiện tại)."""
+    truy_van, trang_thai, loai, q, tra_loi_tt, _ = _loc(request.form)
+    cac_muc = truy_van.all()
+    n = len(cac_muc)
+    if not n:
+        flash("Không có ý kiến nào để xoá.", "warning")
+        return redirect(url_for("admin_y_kien.danh_sach", trang_thai=trang_thai, loai=loai, q=q, tra_loi=tra_loi_tt))
+    for yk in cac_muc:
+        TB.dong_bo_da_doc_theo_khoa(f"yk:{yk.id}")
+        db.session.delete(yk)
+    db.session.commit()
+    ghi("sua_du_lieu", nguoi_dung_id=current_user.id, ten_nguoi_dung=current_user.ten_dang_nhap, hanh_dong="xoa_tat_ca",
+        doi_tuong="Ý kiến hỏi đáp", doi_tuong_id=None, doi_tuong_ten=f"{n} ý kiến",
+        mo_ta=f"Xoá tất cả {n} ý kiến (trạng thái={trang_thai}, nơi góp ý={loai or 'tất cả'}, trả lời={tra_loi_tt or 'tất cả'}, từ khoá={q or '-'})")
+    flash(f"Đã xoá {n} ý kiến.", "success")
+    return redirect(url_for("admin_y_kien.danh_sach", trang_thai=trang_thai, loai=loai, q=q, tra_loi=tra_loi_tt))

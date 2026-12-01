@@ -9,7 +9,7 @@ from app.utils.xoa_hang_loat_crud import lay_id_tu_form
 
 bp = Blueprint("admin_thung_rac", __name__, url_prefix="/admin/thung-rac")
 
-MOI_TRANG = 20
+MOI_TRANG = 10
 
 
 @bp.before_request
