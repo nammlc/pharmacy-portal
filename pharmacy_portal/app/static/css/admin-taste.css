@@ -113,6 +113,8 @@ body { background: var(--p-bg); color: var(--p-ink); font: 400 16px/1.55 var(--f
 .tr-bulk[hidden] { display: none; }
 .tr-bulk-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .tr-table .tr-check { width: 44px; text-align: center; padding-left: 8px; padding-right: 8px; }
+.adm-table .tr-check { width: 44px; text-align: center; padding-left: 8px; padding-right: 8px; }
+.adm-table .tr-check input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--p-ink); cursor: pointer; }
 .tr-table input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--p-ink); cursor: pointer; }
 .tr-when { white-space: nowrap; color: var(--p-ink); }
 .tr-when small { display: block; color: var(--p-muted); font-size: 13px; }

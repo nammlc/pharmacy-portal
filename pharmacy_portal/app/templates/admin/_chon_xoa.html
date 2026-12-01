@@ -1,0 +1,32 @@
+{# Thanh «Xoá đã chọn» dùng chung cho các trang danh sách CRUD. Chỉ hiện khi đã tick ít nhất 1 dòng.
+   Dùng: {% with bulk_action=url_for('...xoa_hang_loat') %}{% include 'admin/_chon_xoa.html' %}{% endwith %}
+   Mỗi dòng: <input type="checkbox" class="chon-hang" name="ids" value="{{ id }}" form="bulkXoa">
+   Tiêu đề cột: <input type="checkbox" id="chonHet"> #}
+<form id="bulkXoa" method="POST" action="{{ bulk_action }}" onsubmit="return false;" class="tr-bulk" hidden>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <span class="tr-bulk-count" aria-live="polite"><b id="bulkDem">0</b> mục đã chọn</span>
+  <span class="tr-bulk-actions">
+    <button type="button" class="btn btn-danger btn-sm" id="bulkXoaNut">{{ ic('trash', 16) }}Xoá đã chọn</button>
+  </span>
+</form>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var bar = document.getElementById('bulkXoa'), all = document.getElementById('chonHet');
+  var picks = Array.prototype.slice.call(document.querySelectorAll('.chon-hang'));
+  if (!bar || !all) return;
+  function sync() {
+    var n = picks.filter(function (c) { return c.checked; }).length;
+    document.getElementById('bulkDem').textContent = n;
+    bar.hidden = n === 0;                                   // chưa chọn gì thì ẩn
+    all.checked = n > 0 && n === picks.length;
+    all.indeterminate = n > 0 && n < picks.length;
+  }
+  all.addEventListener('change', function () { picks.forEach(function (c) { c.checked = all.checked; }); sync(); });
+  picks.forEach(function (c) { c.addEventListener('change', sync); });
+  document.getElementById('bulkXoaNut').addEventListener('click', function () {
+    var n = picks.filter(function (c) { return c.checked; }).length;
+    if (n) moModal(bar, n + ' mục đã chọn', {thungRac: true});
+  });
+  sync();
+});
+</script>

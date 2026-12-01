@@ -1,4 +1,5 @@
 {% extends "admin/base.html" %}
+{% from "_icons.html" import ic %}
 {% from "admin/_phan_trang.html" import so_trang %}
 {% block title %}Tương tác thuốc{% endblock %}
 {% block admin_content %}
@@ -26,15 +27,17 @@
 {% set mau_url = url_for('admin_ttt.danh_sach', q=tu_khoa or None, muc=muc or None, trang='__P__') %}
 {% if items %}
 {{ so_trang(phan_trang.page, phan_trang.total, moi_trang, mau_url, 'cặp', True) }}
+{% with bulk_action=url_for('admin_ttt.xoa_hang_loat') %}{% include 'admin/_chon_xoa.html' %}{% endwith %}
 <div class="adm-table-wrap">
   <table class="adm-table">
     <thead>
-      <tr><th style="width:40px;">#</th><th>Hoạt chất thứ nhất</th><th>Hoạt chất thứ hai</th><th>Mức độ</th><th></th></tr>
+      <tr><th class="tr-check"><input type="checkbox" id="chonHet" aria-label="Chọn tất cả mục trên trang này"></th><th style="width:40px;">#</th><th>Hoạt chất thứ nhất</th><th>Hoạt chất thứ hai</th><th>Mức độ</th><th></th></tr>
     </thead>
     <tbody>
       {% set muc_map = {'nhe':'badge-nhe','trung_binh':'badge-trungbinh','nang':'badge-nang','chong_chi_dinh':'badge-chong_chi_dinh'} %}
       {% for item in items %}
       <tr>
+        <td class="tr-check"><input type="checkbox" class="chon-hang" name="ids" value="{{ item.id }}" form="bulkXoa" aria-label="Chọn cặp {{ item.hoat_chat_a.ten_hoat_chat }} - {{ item.hoat_chat_b.ten_hoat_chat }}"></td>
         <td style="color:var(--text-muted);font-size:12px;">{{ phan_trang.per_page*(phan_trang.page-1)+loop.index }}</td>
         <td class="col-title"><strong class="col-title-text" title="{{ item.hoat_chat_a.ten_hoat_chat }}">{{ item.hoat_chat_a.ten_hoat_chat }}</strong></td>
         <td class="col-title"><strong class="col-title-text" title="{{ item.hoat_chat_b.ten_hoat_chat }}">{{ item.hoat_chat_b.ten_hoat_chat }}</strong></td>

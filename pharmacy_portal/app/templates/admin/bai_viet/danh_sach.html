@@ -18,14 +18,16 @@
 </form>
 
 {% if items %}
+{% with bulk_action=url_for('admin_bv.xoa_hang_loat') %}{% include 'admin/_chon_xoa.html' %}{% endwith %}
 <div class="adm-table-wrap">
   <table class="adm-table">
     <thead>
-      <tr><th style="width:40px;">#</th><th>Tiêu đề</th><th>Danh mục</th><th>Trạng thái</th><th>Ngày đăng</th><th></th></tr>
+      <tr><th class="tr-check"><input type="checkbox" id="chonHet" aria-label="Chọn tất cả mục trên trang này"></th><th style="width:40px;">#</th><th>Tiêu đề</th><th>Danh mục</th><th>Trạng thái</th><th>Ngày đăng</th><th></th></tr>
     </thead>
     <tbody>
       {% for item in items %}
       <tr>
+        <td class="tr-check"><input type="checkbox" class="chon-hang" name="ids" value="{{ item.id }}" form="bulkXoa" aria-label="Chọn {{ item.tieu_de }}"></td>
         <td style="color:var(--text-muted);font-size:12px;">{{ phan_trang.per_page*(phan_trang.page-1)+loop.index }}</td>
         <td class="col-title">
           <strong class="col-title-text" title="{{ item.tieu_de }}">{{ item.tieu_de }}</strong>
