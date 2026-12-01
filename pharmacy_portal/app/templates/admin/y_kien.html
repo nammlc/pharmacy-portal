@@ -51,15 +51,7 @@
     <option value="spam">Đánh dấu spam</option><option value="xoa">Xoá</option>
   </select>
   <button type="submit" class="btn btn-outline btn-sm" onclick="return confirm('Áp dụng cho các ý kiến đã chọn?')">Áp dụng</button>
-  <button type="submit" form="xoaTatCaForm" class="btn btn-danger btn-sm" style="margin-left:auto;"
-          onclick="return confirm('XOÁ HẲN toàn bộ {{ tong }} ý kiến đang khớp bộ lọc hiện tại (tất cả các trang, không chỉ trang này)?\nKhông thể khôi phục.')">{{ ic('trash', 16) }}Xoá tất cả ({{ tong }})</button>
-</form>
-<form id="xoaTatCaForm" method="post" action="{{ url_for('admin_y_kien.xoa_tat_ca') }}" hidden>
-  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <input type="hidden" name="trang_thai" value="{{ trang_thai }}">
-  <input type="hidden" name="loai" value="{{ loai }}">
-  <input type="hidden" name="q" value="{{ q }}">
-  <input type="hidden" name="tra_loi" value="{{ tra_loi_tt }}">
+  <button type="button" id="ykXoaChon" class="btn btn-danger btn-sm" style="margin-left:auto;" hidden>{{ ic('trash', 16) }}Xoá đã chọn (<span id="ykDem">0</span>)</button>
 </form>
 
 {{ so_trang(trang, tong, moi_trang, trang_link('__P__'), 'ý kiến', True) }}
@@ -123,9 +115,27 @@
 <div class="adm-empty">Không có ý kiến nào {% if trang_thai == 'cho_duyet' %}đang chờ duyệt{% else %}khớp bộ lọc{% endif %}.</div>
 {% endif %}
 <script>
-  var all = document.getElementById('ykChonHet');
-  if (all) all.addEventListener('change', function () {
-    document.querySelectorAll('input[name=ids]').forEach(function (c) { c.checked = all.checked; });
+(function () {
+  var all = document.getElementById('ykChonHet'), form = document.getElementById('bulkForm');
+  var btn = document.getElementById('ykXoaChon'), dem = document.getElementById('ykDem');
+  if (!form) return;
+  function picks() { return Array.prototype.slice.call(document.querySelectorAll('input[name=ids]')); }
+  function sync() {
+    var p = picks(), n = p.filter(function (c) { return c.checked; }).length;
+    dem.textContent = n;
+    btn.hidden = n === 0;                                   // chưa chọn ý kiến nào thì ẩn nút xoá
+    all.checked = n > 0 && n === p.length;
+    all.indeterminate = n > 0 && n < p.length;
+  }
+  all.addEventListener('change', function () { picks().forEach(function (c) { c.checked = all.checked; }); sync(); });
+  picks().forEach(function (c) { c.addEventListener('change', sync); });
+  btn.addEventListener('click', function () {
+    var n = picks().filter(function (c) { return c.checked; }).length;
+    if (!n || !confirm('XOÁ HẲN ' + n + ' ý kiến đã chọn? Không thể khôi phục.')) return;
+    form.elements['hanh_dong'].value = 'xoa';
+    form.submit();
   });
+  sync();
+})();
 </script>
 {% endblock %}

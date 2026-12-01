@@ -159,22 +159,3 @@ def hang_loat():
     flash(f"Đã xử lý {n} ý kiến.", "success")
     return redirect(request.form.get("quay_lai") or url_for("admin_y_kien.danh_sach"))
 
-
-@bp.post("/xoa-tat-ca")
-def xoa_tat_ca():
-    """Xoá HẲN mọi ý kiến khớp bộ lọc đang xem (tất cả các trang, không chỉ trang hiện tại)."""
-    truy_van, trang_thai, loai, q, tra_loi_tt, _ = _loc(request.form)
-    cac_muc = truy_van.all()
-    n = len(cac_muc)
-    if not n:
-        flash("Không có ý kiến nào để xoá.", "warning")
-        return redirect(url_for("admin_y_kien.danh_sach", trang_thai=trang_thai, loai=loai, q=q, tra_loi=tra_loi_tt))
-    for yk in cac_muc:
-        TB.dong_bo_da_doc_theo_khoa(f"yk:{yk.id}")
-        db.session.delete(yk)
-    db.session.commit()
-    ghi("sua_du_lieu", nguoi_dung_id=current_user.id, ten_nguoi_dung=current_user.ten_dang_nhap, hanh_dong="xoa_tat_ca",
-        doi_tuong="Ý kiến hỏi đáp", doi_tuong_id=None, doi_tuong_ten=f"{n} ý kiến",
-        mo_ta=f"Xoá tất cả {n} ý kiến (trạng thái={trang_thai}, nơi góp ý={loai or 'tất cả'}, trả lời={tra_loi_tt or 'tất cả'}, từ khoá={q or '-'})")
-    flash(f"Đã xoá {n} ý kiến.", "success")
-    return redirect(url_for("admin_y_kien.danh_sach", trang_thai=trang_thai, loai=loai, q=q, tra_loi=tra_loi_tt))
