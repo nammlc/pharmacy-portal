@@ -45,33 +45,4 @@
     cacSo.forEach(function (el) { qs.observe(el); });
   }
 
-  /* ---- thanh tiến độ + hình khối trôi theo cuộn ---- */
-  var bar = document.querySelector(".sd-progress");
-  var cacTroi = $$("[data-sd-par]"), cho = false;
-  function capNhat() {
-    cho = false;
-    var vh = window.innerHeight || 800, cao = document.documentElement.scrollHeight - vh;
-    if (bar) bar.style.setProperty("--sp", cao > 0 ? Math.min(1, window.pageYOffset / cao).toFixed(4) : 0);
-    cacTroi.forEach(function (el) {
-      var r = el.parentNode.getBoundingClientRect();
-      if (r.bottom < -200 || r.top > vh + 200) return;
-      var he = parseFloat(el.getAttribute("data-sd-par")) || 0;
-      el.style.transform = "translate3d(0," + ((r.top + r.height / 2 - vh / 2) * he).toFixed(1) + "px,0)";
-    });
-  }
-  function yeuCau() { if (!cho) { cho = true; raf(capNhat); } }
-  window.addEventListener("scroll", yeuCau, { passive: true });
-  window.addEventListener("resize", yeuCau);
-  capNhat();
-
-  /* ---- ánh sáng màu đi theo con trỏ trên thẻ ---- */
-  if (window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    $$(".sd-card").forEach(function (the) {
-      the.addEventListener("pointermove", function (e) {
-        var r = the.getBoundingClientRect();
-        the.style.setProperty("--mx", (e.clientX - r.left) + "px");
-        the.style.setProperty("--my", (e.clientY - r.top) + "px");
-      });
-    });
-  }
 })();
