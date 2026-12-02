@@ -67,6 +67,10 @@ def create_app(config_class=Config):
     from app.utils import bao_mat as _bao_mat
     _bao_mat.dang_ky(app)
 
+    # Cache dài cho file tĩnh: url_for('static') tự gắn ?v=<mã băm nội dung>, trả immutable 1 năm (xem app/utils/tinh_cache.py)
+    from app.utils import tinh_cache as _tinh_cache
+    _tinh_cache.dang_ky(app)
+
     @app.template_filter("chuan_hoa_url")
     def chuan_hoa_url(url):
         """
