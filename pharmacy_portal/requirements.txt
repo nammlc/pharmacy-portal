@@ -1,17 +1,47 @@
-Flask==3.0.3
-Flask-SQLAlchemy==3.1.1
+# ============================================================================================
+# KHOÁ PHIÊN BẢN (lockfile): mọi thư viện, kể cả thư viện phụ thuộc, đều ghim đúng số phiên bản đã kiểm thử.
+# Nhờ vậy mỗi lần deploy cài ra đúng cùng một bộ, không bất ngờ nhận bản mới chưa ai thử.
+# Thư viện trực tiếp của ứng dụng nằm ở requirements.in.
+#
+# Cách nâng cấp (nên làm định kỳ, ví dụ mỗi tháng):
+#   1) python -m venv /tmp/venv && /tmp/venv/bin/pip install -r requirements.in     (sửa số phiên bản trong .in trước nếu cần)
+#   2) chạy bộ test, rồi:  pip install pip-audit && pip-audit -r requirements.txt
+#   3) /tmp/venv/bin/pip freeze  → dán vào dưới dòng này thay danh sách cũ
+# Đã kiểm thử với Python 3.12 (runtime.txt).
+# ============================================================================================
+bleach==6.4.0
+blinker==1.9.0
+certifi==2026.11.20
+cffi==2.1.1
+click==8.5.1
+cloudinary==1.47.0
+cryptography==51.0.0
+dnspython==2.9.2
+email-validator==2.4.0
+et_xmlfile==2.0.0
+Flask==3.1.3
 Flask-Login==0.6.3
+Flask-SQLAlchemy==3.1.1
 Flask-WTF==1.3.0
-email-validator==2.2.0
-PyMySQL==1.1.1
-python-dotenv==1.0.1
-gunicorn==22.0.0
-cloudinary==1.40.0
-psycopg2-binary==2.9.10
-bleach==6.1.0
-unidecode==1.3.8
+greenlet==3.5.6
+gunicorn==27.0.1
+idna==3.20
+itsdangerous==2.2.0
+Jinja2==3.1.6
+MarkupSafe==3.0.4
 openpyxl==3.1.5
-pyotp==2.9.0
-qrcode==8.0
-cryptography==43.0.3
-Pillow>=10.4,<12
+pillow==13.0.0
+psycopg2-binary==2.9.13
+pycparser==3.12
+PyMySQL==1.2.4
+PyOTP==2.12.2
+python-dotenv==1.2.4
+qrcode==8.2
+six==1.17.0
+SQLAlchemy==2.0.58
+typing_extensions==4.16.0
+Unidecode==1.4.0
+urllib3==2.8.0
+webencodings==0.6.1
+Werkzeug==3.1.9
+WTForms==3.3.2

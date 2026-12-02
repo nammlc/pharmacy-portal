@@ -34,10 +34,19 @@
     window.addEventListener(ev, coThaoTac, { passive: true, capture: true });
   });
 
+  function csrfToken() {
+    var m = document.querySelector('meta[name="csrf-token"]');
+    return m ? m.getAttribute("content") : "";
+  }
   function hetHan() {
     if (dangChuyenTrang) return;
     dangChuyenTrang = true;
-    window.location.href = logoutUrl;
+    // Đăng xuất phải là POST + CSRF. redirect:"manual" để thông báo "đã tự đăng xuất" (flash) không bị fetch "ăn mất"
+    // khi theo chuyển hướng; xong mới chuyển trang để trình duyệt tự hiển thị nó ở trang đăng nhập.
+    fetch(logoutUrl, { method: "POST", credentials: "same-origin", redirect: "manual",
+                       headers: { "X-CSRFToken": csrfToken() } })
+      .catch(function () { /* lỗi mạng: vẫn chuyển trang, server tự hết phiên khi quá hạn */ })
+      .then(function () { window.location.href = loginUrl; });
   }
   function phienDaHetTrenServer() {
     if (dangChuyenTrang) return;

@@ -129,6 +129,15 @@ def danh_sach():
                            loi_ghi=current_app.extensions.get("nhat_ky_loi_cuoi"))
 
 
+def an_toan_csv(v):
+    """Chống CSV/Formula Injection: ô văn bản bắt đầu bằng = + - @ (hoặc tab / xuống dòng) sẽ bị Excel / Google Sheets
+    hiểu là công thức. Từ khoá tìm kiếm của khách công khai được ghi vào nhật ký nên có thể chứa nội dung độc →
+    thêm dấu ' phía trước để ô luôn được hiển thị như văn bản."""
+    if isinstance(v, str) and v and v[0] in ("=", "+", "-", "@", "\t", "\r", "\n"):
+        return "'" + v
+    return v
+
+
 @bp.route("/xuat-csv")
 def xuat_csv():
     from app.utils.thoi_gian import gio_vn
@@ -138,11 +147,12 @@ def xuat_csv():
     w.writerow(["Thời gian (GMT+7)", "Loại", "IP", "Cookie ẩn danh", "Người dùng", "Hành động",
                 "Đối tượng", "ID", "Tên", "Từ khoá tìm", "Mô tả", "Đường dẫn", "Thiết bị"])
     for r in dong:
-        w.writerow([gio_vn(r.thoi_gian).strftime("%d/%m/%Y %H:%M:%S"), NHAN_LOAI.get(r.loai, r.loai),
+        w.writerow([an_toan_csv(c) for c in (
+                    gio_vn(r.thoi_gian).strftime("%d/%m/%Y %H:%M:%S"), NHAN_LOAI.get(r.loai, r.loai),
                     r.ip, r.cookie_id, r.ten_nguoi_dung,
                     NHAN_HANH_DONG.get(r.hanh_dong, r.hanh_dong or ""), r.doi_tuong,
                     r.doi_tuong_id, r.doi_tuong_ten, r.tu_khoa, r.mo_ta, r.duong_dan,
-                    " · ".join(x for x in doc_thiet_bi(r.trinh_duyet)[1:] if x)])
+                    " · ".join(x for x in doc_thiet_bi(r.trinh_duyet)[1:] if x))])
     ten_file = f"nhat_ky_{datetime.utcnow().strftime('%Y%m%d_%H%M')}.csv"
     return Response("\ufeff" + out.getvalue(), mimetype="text/csv; charset=utf-8",
                     headers={"Content-Disposition": f"attachment; filename={ten_file}"})

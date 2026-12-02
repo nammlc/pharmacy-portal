@@ -62,9 +62,13 @@ def dang_nhap():
     return render_template("admin/dang_nhap.html", form=form)
 
 
-@bp.route("/dang-xuat")
+@bp.route("/dang-xuat", methods=["GET", "POST"])
 @login_required
 def dang_xuat():
+    """Đăng xuất CHỈ qua POST (kèm CSRF) để trang lạ không thể ép người dùng đăng xuất bằng 1 thẻ <img>/liên kết.
+    GET (liên kết cũ, đánh dấu trang, trình duyệt tắt JS) chỉ hiện trang xác nhận có nút bấm."""
+    if request.method == "GET":
+        return render_template("admin/dang_xuat_xac_nhan.html")
     logout_user()
     otp.xoa_cho()
     if request.args.get("het_han"):   # trình duyệt tự đăng xuất vì không hoạt động
@@ -100,7 +104,11 @@ def doi_mat_khau():
 
         current_user.set_password(form.mat_khau_moi.data)
         db.session.commit()
-        flash("Đã đổi mật khẩu thành công.", "success")
+        # Mọi phiên khác của tài khoản này (máy khác, người khác đang giữ phiên cũ) bị vô hiệu vì dấu vân tay mật khẩu đã đổi.
+        # Riêng phiên đang dùng để đổi thì cấp lại ngay, kẻo chính người đổi cũng bị đá ra.
+        login_user(current_user._get_current_object())
+        danh_dau_hoat_dong()
+        flash("Đã đổi mật khẩu thành công. Các thiết bị khác đã bị đăng xuất.", "success")
         return redirect(url_for("admin_dashboard.trang_chinh"))
 
     return render_template("admin/doi_mat_khau.html", form=form)
@@ -116,7 +124,7 @@ def _serializer():
 def _dau_van_tay_mat_khau(nguoi_dung):
     """Băm từ hash mật khẩu hiện tại: khi mật khẩu đổi thì token cũ tự vô hiệu
     (link chỉ dùng được 1 lần, không cần lưu token trong database)."""
-    return hashlib.sha256(nguoi_dung.mat_khau_hash.encode()).hexdigest()[:16]
+    return nguoi_dung.dau_van_tay_mat_khau()
 
 
 def _tao_token(nguoi_dung):

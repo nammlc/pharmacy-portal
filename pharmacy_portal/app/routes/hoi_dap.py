@@ -2,11 +2,11 @@
 from flask import Blueprint, current_app, jsonify, request
 
 from app import db
-from app.models.models import YKien
+from app.models.models import ChatLanThu, YKien
 from app.utils import phan_hoi as PH
 from app.utils import thong_bao as TB
 from app.utils import kenh_ngoai as KN
-from app.utils.online import khoa_khach, la_bot
+from app.utils.online import khoa_ip, khoa_khach, la_bot
 from app.utils.thoi_gian import gio_vn
 
 bp = Blueprint("hoi_dap", __name__, url_prefix="/api/hoi-dap")
@@ -76,8 +76,8 @@ def gui():
     if loi:
         return _loi(loi)
 
-    khoa = khoa_khach()
-    if PH.qua_gioi_han(khoa, sdt):
+    khoa, k_ip = khoa_khach(), khoa_ip()
+    if PH.qua_gioi_han(khoa, sdt) or PH.qua_gioi_han_ip(k_ip):
         return _loi("Bạn gửi hơi nhiều ý kiến liên tiếp. Vui lòng đợi ít phút rồi gửi tiếp.", 429)
     if PH.trung_noi_dung(khoa, nd):
         return _loi("Bạn đã gửi nội dung này rồi, Khoa Dược sẽ duyệt sớm.", 409)
@@ -85,6 +85,7 @@ def gui():
     yk = YKien(doi_tuong_loai=loai, doi_tuong_id=obj.id, doi_tuong_ten=PH.ten_doi_tuong(loai, obj),
                ten=ten, so_dien_thoai=sdt, noi_dung=nd, trang_thai="cho_duyet", khoa_khach=khoa)
     db.session.add(yk)
+    db.session.add(ChatLanThu(khoa=k_ip, loai="y_kien"))                     # đếm theo IP để PH.qua_gioi_han_ip hoạt động
     db.session.flush()                                                       # có yk.id cho thông báo
     nhan = PH.DOI_TUONG[loai][2]
     TB.tao_cho_admin("y_kien_moi", f"Ý kiến mới: {yk.doi_tuong_ten}"[:200],

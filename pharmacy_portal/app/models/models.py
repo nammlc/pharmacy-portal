@@ -1,6 +1,8 @@
 from app import db
 from datetime import datetime
 from werkzeug.security import generate_password_hash, check_password_hash
+import hashlib
+
 from flask_login import UserMixin
 
 
@@ -29,6 +31,16 @@ class NguoiDung(UserMixin, db.Model):
 
     def set_password(self, mat_khau):
         self.mat_khau_hash = generate_password_hash(mat_khau)
+
+    def dau_van_tay_mat_khau(self):
+        """16 ký tự băm từ hash mật khẩu hiện tại. Đổi / đặt lại mật khẩu thì giá trị này đổi theo."""
+        return hashlib.sha256((self.mat_khau_hash or "").encode()).hexdigest()[:16]
+
+    def get_id(self):
+        """Giá trị Flask-Login lưu trong cookie phiên: "<id>:<dấu vân tay mật khẩu>".
+        Khi mật khẩu đổi (đổi thường / đặt lại qua email) mọi phiên cũ có dấu vân tay cũ sẽ không còn khớp
+        → bị đăng xuất ở request kế tiếp (xem load_user trong app/__init__.py). Không cần thêm cột nào vào database."""
+        return f"{self.id}:{self.dau_van_tay_mat_khau()}"
 
     def check_password(self, mat_khau):
         return check_password_hash(self.mat_khau_hash, mat_khau)

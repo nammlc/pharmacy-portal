@@ -95,6 +95,9 @@
           <a href="{{ url_for('admin_auth.cap_nhat_email') }}">Email khôi phục</a>
           <a href="{{ url_for('admin_auth.doi_mat_khau') }}">Đổi mật khẩu</a>
           <a href="{{ url_for('admin_otp.quan_ly') }}">Bảo mật 2 lớp (OTP)</a>
+          <form id="loForm" method="post" action="{{ url_for('admin_auth.dang_xuat') }}" hidden>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          </form>
           <a id="loBtn" class="lo-btn" href="{{ url_for('admin_auth.dang_xuat') }}">
             <span id="loLabel">Đăng xuất</span>
             <span class="lo-icon" aria-hidden="true">

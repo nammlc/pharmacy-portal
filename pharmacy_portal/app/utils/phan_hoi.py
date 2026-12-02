@@ -21,6 +21,7 @@ TOI_THIEU_NOI_DUNG = 5
 MOI_PHUT_TOI_THIEU_DIEN_FORM = 3          # giây: điền form nhanh hơn mức này gần như chắc là bot
 GIOI_HAN_10_PHUT = 3                      # ý kiến công khai / thiết bị / 10 phút
 GIOI_HAN_SDT_NGAY = 10                    # ý kiến công khai / SĐT / 24 giờ
+GIOI_HAN_IP_GIO = 30                      # ý kiến công khai / IP / 60 phút (không phụ thuộc cookie; rộng vì wifi bệnh viện dùng chung IP)
 
 # loai -> (model, cột tên, nhãn). Thêm trang mới có hỏi đáp: thêm 1 dòng ở đây + endpoint trong url_doi_tuong().
 DOI_TUONG = {
@@ -139,6 +140,14 @@ def qua_gioi_han(khoa, sdt):
         return True
     n_sdt = YKien.query.filter(YKien.so_dien_thoai == sdt, YKien.ngay_tao >= bay_gio - timedelta(hours=24)).count()
     return n_sdt >= GIOI_HAN_SDT_NGAY
+
+
+def qua_gioi_han_ip(khoa_ip):
+    """True nếu IP này đã gửi quá nhiều ý kiến công khai trong 60 phút gần đây (đếm trong bảng chat_lan_thu, loai='y_kien')."""
+    from app.models.models import ChatLanThu
+    moc = datetime.utcnow() - timedelta(minutes=60)
+    n = ChatLanThu.query.filter(ChatLanThu.khoa == khoa_ip, ChatLanThu.loai == "y_kien", ChatLanThu.thoi_gian >= moc).count()
+    return n >= GIOI_HAN_IP_GIO
 
 
 def trung_noi_dung(khoa, noi_dung):

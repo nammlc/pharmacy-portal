@@ -3,9 +3,39 @@ import os
 basedir = os.path.abspath(os.path.dirname(__file__))
 
 
+# Khoá CHỈ dùng khi phát triển trên máy cá nhân. create_app() từ chối khởi động nếu production vẫn dùng khoá này.
+KHOA_DEV = "khoa-chi-dung-khi-phat-trien-khong-dung-o-production"
+
+
+def la_moi_truong_dev() -> bool:
+    """True khi chạy trên máy phát triển (python run.py đặt APP_ENV=development; hoặc FLASK_DEBUG=1)."""
+    return (os.environ.get("APP_ENV", "").strip().lower() == "development"
+            or os.environ.get("FLASK_DEBUG", "").strip().lower() in ("1", "true", "yes"))
+
+
 class Config:
-    # Bí mật dùng cho session, CSRF token... - khi deploy thật, đặt qua biến môi trường
-    SECRET_KEY = os.environ.get("SECRET_KEY", "doi-chuoi-nay-truoc-khi-deploy-that")
+    # Bí mật dùng cho session, CSRF token, link đặt lại mật khẩu, cookie chat... — PHẢI đặt qua biến môi trường
+    # SECRET_KEY khi deploy (Coolify: Environment Variables). Thiếu thì production sẽ không khởi động (xem create_app).
+    SECRET_KEY = os.environ.get("SECRET_KEY", "").strip() or KHOA_DEV
+
+    # Token CSRF gắn với phiên nên không cần tự hết hạn sau 1 giờ (mặc định của Flask-WTF). Trước đây trang admin mở > 1 giờ
+    # rồi bấm Lưu / Đăng xuất sẽ bị lỗi 400 "token hết hạn". Phiên admin vẫn tự hết sau ADMIN_IDLE_TIMEOUT_MINUTES.
+    WTF_CSRF_TIME_LIMIT = None
+
+    # --- Cookie phiên đăng nhập admin ---
+    # Secure: chỉ gửi qua HTTPS (tự tắt khi chạy dev / test; đặt COOKIE_SECURE=0 nếu cần tắt thủ công).
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"
+    REMEMBER_COOKIE_HTTPONLY = True
+    REMEMBER_COOKIE_SAMESITE = "Lax"
+
+    # --- Security headers (app/utils/bao_mat.py) ---
+    # HSTS: số giây trình duyệt BẮT BUỘC dùng https cho tên miền này (mặc định 1 năm; 0 = không gửi header).
+    # Chỉ gửi khi request đến qua https. Không bật includeSubDomains/preload để an toàn.
+    HSTS_MAX_AGE = int(os.environ.get("HSTS_MAX_AGE", "31536000"))
+    # Nếu SAU NÀY đặt Cloudflare (hoặc proxy khác) phía trước và muốn lấy IP khách từ header riêng của nó,
+    # đặt CLIENT_IP_HEADER=CF-Connecting-IP. Để trống (mặc định) = KHÔNG tin bất kỳ header IP nào do khách gửi.
+    CLIENT_IP_HEADER = os.environ.get("CLIENT_IP_HEADER", "").strip()
 
     # --- Loại database ---
     # "sqlite" (mặc định - không cần cài server, chạy được ngay trên hosting free

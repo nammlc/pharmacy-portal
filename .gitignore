@@ -1,0 +1,50 @@
+# ===== Ảnh lưu trên máy chủ và dữ liệu chuyển đổi: KHÔNG đưa lên git =====
+uploads/
+chuyen_anh/
+
+# ===== Bí mật & cấu hình riêng từng máy: TUYỆT ĐỐI không commit =====
+# (SECRET_KEY, mật khẩu database, token Telegram, khoá Resend/Cloudinary... đặt trong Environment Variables của Coolify)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+
+# ===== Database & dữ liệu cục bộ =====
+instance/
+*.db
+*.sqlite
+*.sqlite3
+*.sql.gz
+*.dump
+*.bak
+backup*/
+backups/
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ===== Log =====
+*.log
+logs/
+
+# ===== Trình soạn thảo & hệ điều hành =====
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini

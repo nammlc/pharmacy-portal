@@ -50,6 +50,14 @@ def khoa_khach():
     return "k:" + hashlib.sha256(tho.encode("utf-8")).hexdigest()[:40]
 
 
+def khoa_ip():
+    """Khoá theo ĐỊA CHỈ IP (băm có muối, không lưu IP thô). Khác khoa_khach(): khách xoá cookie / bỏ cookie ẩn danh
+    thì khoa_khach() đổi theo mỗi request (có cookie đồng ý nhưng chưa có pp_vid → cấp mã mới liên tục), còn IP thì không
+    đổi → dùng để giới hạn tốc độ dò số điện thoại và spam. lay_ip() chỉ lấy IP do proxy của mình cung cấp nên không giả được."""
+    muoi = current_app.config.get("SECRET_KEY", "")
+    return "i:" + hashlib.sha256(f"{muoi}|ip|{lay_ip()}".encode("utf-8")).hexdigest()[:40]
+
+
 def nhan_dien(khu):
     """Ai đang gửi tín hiệu? Trả (loai, khoa, ten); None nếu là bot; 'het_phien' nếu là tab quản trị mà phiên đã hết hạn.
     Phân loại theo NƠI gửi tín hiệu, không theo việc trình duyệt có đăng nhập hay không:

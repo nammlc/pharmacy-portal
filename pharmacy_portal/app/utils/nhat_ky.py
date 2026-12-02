@@ -88,15 +88,14 @@ def _ip_noi_bo(gia_tri):
 
 
 def lay_ip():
-    """IP thật của người truy cập, khi chạy sau Cloudflare/Render.
-    1) CF-Connecting-IP / True-Client-IP  2) IP công cộng đầu tiên trong X-Forwarded-For
-    3) request.remote_addr (chạy local / không qua proxy)."""
-    h = request.headers
-    for ten in ("CF-Connecting-IP", "True-Client-IP"):
-        v = (h.get(ten) or "").strip()
-        if _ip_hop_le(v) and not _ip_noi_bo(v):
-            return v[:64]
-    for v in [x.strip() for x in (h.get("X-Forwarded-For") or "").split(",")]:
+    """IP của người truy cập — chỉ tin nguồn do HẠ TẦNG của mình cung cấp, KHÔNG tin header khách tự gửi.
+    1) CLIENT_IP_HEADER (chỉ khi đặt trong cấu hình, vd CF-Connecting-IP khi có Cloudflare phía trước)
+    2) request.remote_addr — ProxyFix (app/__init__.py) đã đặt thành IP thật lấy từ proxy của mình (TRUSTED_PROXIES)
+    Trước đây hàm này tin CF-Connecting-IP / True-Client-IP / phần tử ĐẦU của X-Forwarded-For: đều do khách tự điền được
+    → giả IP để né giới hạn đăng nhập / OTP / dò số điện thoại ở chat. Đã bỏ."""
+    ten = (current_app.config.get("CLIENT_IP_HEADER") or "").strip()
+    if ten:
+        v = (request.headers.get(ten) or "").strip()
         if _ip_hop_le(v) and not _ip_noi_bo(v):
             return v[:64]
     return (request.remote_addr or "")[:64]
@@ -377,7 +376,7 @@ def _ghi_admin(response):
             ma_trang_thai=response.status_code)
         return
 
-    if ep == "admin_auth.dang_xuat":
+    if ep == "admin_auth.dang_xuat" and request.method == "POST":
         ghi("dang_xuat", ten_nguoi_dung=getattr(g, "ten_truoc_dang_xuat", None),
             ma_trang_thai=response.status_code)
         return

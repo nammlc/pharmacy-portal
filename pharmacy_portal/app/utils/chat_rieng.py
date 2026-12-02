@@ -17,7 +17,7 @@ from app import db
 from app.models.models import ChatLanThu, KhachHang, TinNhanRieng
 from app.utils import thong_bao as TB
 from app.utils import kenh_ngoai as KN
-from app.utils.online import khoa_khach
+from app.utils.online import khoa_ip, khoa_khach
 from app.utils.phan_hoi import (TOI_DA_TIN_NHAN, chuan_hoa_sdt, duong_dan_noi_bo, kiem_tra_noi_dung, kiem_tra_ten, lam_sach)
 
 COOKIE = "pp_chat"
@@ -27,6 +27,11 @@ TIN_MOI_10_PHUT = 8
 TIN_MOI_24_GIO = 60
 TAO_MOI_TOI_DA_THIET_BI = 5           # số SĐT MỚI được đăng ký tối đa / thiết bị / 24 giờ
 THU_TOI_DA_THIET_BI = 30              # số lần nhập SĐT tối đa / thiết bị / 15 phút (chống dò hàng loạt số)
+# Giới hạn theo IP: chạy SONG SONG với giới hạn theo thiết bị và không phụ thuộc cookie → xoá cookie không né được.
+# Số rộng tay vì wifi bệnh viện nhiều người dùng chung 1 IP; người dò hàng loạt thì vẫn bị chặn ở mức này.
+THU_TOI_DA_IP_15_PHUT = 60            # số lần nhập SĐT tối đa / IP / 15 phút
+THU_TOI_DA_IP_NGAY = 300              # số lần nhập SĐT tối đa / IP / 24 giờ
+TAO_MOI_TOI_DA_IP_NGAY = 20           # số SĐT MỚI được đăng ký tối đa / IP / 24 giờ
 
 
 # ───────────────────────────── phiên đăng nhập của khách (cookie ký) ─────────────────────────────
@@ -81,10 +86,13 @@ def vao_bang_sdt(sdt_tho, ten_tho):
     sdt = chuan_hoa_sdt(sdt_tho)
     if not sdt:
         return None, False, "Số điện thoại chưa đúng. Nhập 10 số, bắt đầu bằng số 0."
-    khoa = khoa_khach()
-    if _so_lan(khoa, "dang_nhap", 15) >= THU_TOI_DA_THIET_BI:
+    khoa, k_ip = khoa_khach(), khoa_ip()
+    if (_so_lan(khoa, "dang_nhap", 15) >= THU_TOI_DA_THIET_BI
+            or _so_lan(k_ip, "dang_nhap", 15) >= THU_TOI_DA_IP_15_PHUT
+            or _so_lan(k_ip, "dang_nhap", 24 * 60) >= THU_TOI_DA_IP_NGAY):
         return None, False, "Bạn đã thử quá nhiều lần, vui lòng thử lại sau ít phút."
     _ghi_lan(khoa, "dang_nhap")
+    _ghi_lan(k_ip, "dang_nhap")
     khach = KhachHang.query.filter_by(so_dien_thoai=sdt).first()
     if khach is not None:                                                # SĐT đã đăng ký → vào cuộc trò chuyện cũ
         db.session.commit()
@@ -95,12 +103,13 @@ def vao_bang_sdt(sdt_tho, ten_tho):
     if loi:
         db.session.commit()
         return None, False, "Số điện thoại này chưa đăng ký. " + loi
-    if _so_lan(khoa, "tao_moi", 24 * 60) >= TAO_MOI_TOI_DA_THIET_BI:
+    if _so_lan(khoa, "tao_moi", 24 * 60) >= TAO_MOI_TOI_DA_THIET_BI or _so_lan(k_ip, "tao_moi", 24 * 60) >= TAO_MOI_TOI_DA_IP_NGAY:
         db.session.commit()
         return None, False, "Thiết bị này đã đăng ký quá nhiều số điện thoại hôm nay."
     khach = KhachHang(so_dien_thoai=sdt, ten=ten, pin_hash="")          # pin_hash: cột cũ, không còn dùng (giữ để khỏi phải đổi DB)
     db.session.add(khach)
     _ghi_lan(khoa, "tao_moi")
+    _ghi_lan(k_ip, "tao_moi")
     try:
         db.session.commit()
     except IntegrityError:                                               # 2 yêu cầu cùng lúc đăng ký cùng 1 số → lấy tài khoản vừa được tạo

@@ -5,7 +5,11 @@
   var person = document.getElementById("loPerson");
   var leaf = document.getElementById("loLeaf");
   var label = document.getElementById("loLabel");
-  var url = btn.getAttribute("href");
+  var url = btn.getAttribute("href");                // chỉ là đường lui (trang xác nhận) khi không tìm thấy form
+  var form = document.getElementById("loForm");      // đăng xuất thật = POST kèm CSRF
+  function dangXuat() {
+    if (form) form.submit(); else window.location.href = url;
+  }
 
   // Phải khớp với --T và --cycles trong style.css
   var CYCLE = 900, CYCLES = 3;
@@ -90,7 +94,7 @@
 
     // Người dùng tắt animation -> đăng xuất ngay
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      window.location.href = url;
+      dangXuat();
       return;
     }
 
@@ -113,7 +117,7 @@
       person.style.opacity = "0";
     }, WALK + 940);
     setTimeout(function () {                  // xong -> gọi route đăng xuất thật
-      window.location.href = url;
+      dangXuat();
     }, WALK + 940 + 1900);
   });
 })();

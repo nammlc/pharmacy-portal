@@ -2,7 +2,7 @@ from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager
 from flask_wtf import CSRFProtect
-from config import Config
+from config import Config, KHOA_DEV, la_moi_truong_dev
 
 db = SQLAlchemy()
 login_manager = LoginManager()
@@ -16,13 +16,28 @@ def create_app(config_class=Config):
     import os
     os.makedirs(app.instance_path, exist_ok=True)
 
-    # Đằng sau proxy/CDN (Render + Cloudflare...) chỉ dùng ProxyFix để biết request gốc là https.
-    # IP thật của người truy cập được lấy riêng ở app/utils/nhat_ky.py (hàm lay_ip) từ header
-    # CF-Connecting-IP / X-Forwarded-For. TRUSTED_PROXIES = số lớp proxy phía trước; 0 = tắt.
+    # --- Khoá bí mật: production KHÔNG được chạy bằng khoá mặc định công khai trong mã nguồn ---
+    dev = la_moi_truong_dev()
+    if app.config.get("SECRET_KEY") in (None, "", KHOA_DEV) and not (dev or app.testing):
+        raise RuntimeError(
+            "Thiếu biến môi trường SECRET_KEY. Đặt một chuỗi ngẫu nhiên dài (>= 32 ký tự) trong cấu hình deploy "
+            "(Coolify > Environment Variables), ví dụ tạo bằng: python -c \"import secrets; print(secrets.token_urlsafe(48))\". "
+            "Chạy trên máy cá nhân thì đặt APP_ENV=development.")
+
+    # Cookie phiên chỉ đi qua HTTPS (trừ khi dev/test, hoặc đặt COOKIE_SECURE=0)
+    cookie_secure = os.environ.get("COOKIE_SECURE", "").strip()
+    bat_secure = (cookie_secure != "0") if cookie_secure else not (dev or app.testing)
+    app.config["SESSION_COOKIE_SECURE"] = bat_secure
+    app.config["REMEMBER_COOKIE_SECURE"] = bat_secure
+
+    # Đằng sau proxy (Traefik của Coolify) dùng ProxyFix để biết request gốc là https VÀ IP thật của khách.
+    # TRUSTED_PROXIES = số lớp proxy do MÌNH kiểm soát nằm phía trước ứng dụng (Coolify/Traefik = 1; 0 = tắt).
+    # ProxyFix lấy IP từ cuối chuỗi X-Forwarded-For (phần proxy của mình thêm vào), nên khách không giả được
+    # bằng cách tự gửi header. lay_ip() (app/utils/nhat_ky.py) chỉ đọc request.remote_addr sau bước này.
     so_proxy = int(os.environ.get("TRUSTED_PROXIES", "1"))
     if so_proxy > 0:
         from werkzeug.middleware.proxy_fix import ProxyFix
-        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=0, x_proto=so_proxy)
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=so_proxy, x_proto=so_proxy)
 
     # Chuyển hướng địa chỉ *.onrender.com cũ sang tên miền chính (chỉ bật khi đặt CANONICAL_HOST).
     if app.config.get("CANONICAL_HOST"):
@@ -47,6 +62,10 @@ def create_app(config_class=Config):
 
     db.init_app(app)
     csrf.init_app(app)
+
+    # Security headers (HSTS, nosniff, Referrer-Policy, Permissions-Policy, chống nhúng khung, CSP nhẹ)
+    from app.utils import bao_mat as _bao_mat
+    _bao_mat.dang_ky(app)
 
     @app.template_filter("chuan_hoa_url")
     def chuan_hoa_url(url):
@@ -83,7 +102,17 @@ def create_app(config_class=Config):
 
     @login_manager.user_loader
     def load_user(user_id):
-        return db.session.get(NguoiDung, int(user_id))
+        """Phiên hợp lệ khi id VÀ dấu vân tay mật khẩu trong cookie còn khớp với database.
+        Phiên kiểu cũ (chỉ có id, không có dấu vân tay) cũng bị loại → đăng nhập lại 1 lần sau khi nâng cấp."""
+        import hmac
+        ma, _, dau = str(user_id).partition(":")
+        try:
+            nguoi_dung = db.session.get(NguoiDung, int(ma))
+        except ValueError:
+            return None
+        if nguoi_dung is None or not dau or not hmac.compare_digest(dau, nguoi_dung.dau_van_tay_mat_khau()):
+            return None
+        return nguoi_dung
 
     # --- Trang công khai ---
     from app.routes.main import bp as main_bp
