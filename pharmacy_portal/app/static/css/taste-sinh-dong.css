@@ -28,13 +28,19 @@
 .sd-card { --mx: 50%; --my: 0%; position: relative; display: flex; flex-direction: column; gap: 8px; width: 100%; min-height: 220px; padding: var(--s-5); overflow: hidden; isolation: isolate;
   background: #fff; border: 1px solid var(--tk-line); border-radius: var(--r-lg);
   transition: transform 150ms var(--ease), border-color 150ms var(--ease), box-shadow 150ms var(--ease); }
-.sd-ico { display: grid; place-items: center; width: 52px; height: 52px; border-radius: var(--r-md); background: var(--p-surface); color: var(--p-ink); }
+.sd-ico { display: grid; place-items: center; width: 52px; height: 52px; border-radius: var(--r-md); background: var(--c); color: #fff; }
 .sd-card__name { margin-top: var(--s-3); font: 400 24px/1.2 var(--font-display); letter-spacing: -0.015em; color: var(--p-ink); text-wrap: balance; }
-.sd-card__name::before { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 10px 3px 0; border-radius: 50%; background: var(--c); vertical-align: middle; }
 .sd-card__desc { margin: 0; font-size: 16px; line-height: 1.5; color: color-mix(in srgb, var(--p-ink) 78%, var(--p-bg)); max-width: 44ch; }
 .sd-card__go { margin-top: auto; align-self: flex-end; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fff; color: var(--p-ink); border: 1px solid var(--tk-line-strong); }
 .sd-b--hero .sd-card { min-height: 100%; }
-.sd-b--hero .sd-card__big { margin-top: auto; }
+.sd-b--hero 
+/* thẻ đầu: nền mực đậm, tạo nhịp tương phản trong lưới */
+.sd-b--hero .sd-card { background: var(--p-inv-bg); border-color: transparent; }
+.sd-b--hero .sd-card__name, .sd-b--hero .sd-card__big, .sd-b--hero .sd-card__big b { color: var(--p-inv-ink); }
+.sd-b--hero .sd-card__desc { color: var(--p-inv-muted); }
+.sd-b--hero .sd-card__go { background: var(--p-inv-surface); color: var(--p-inv-ink); border-color: transparent; }
+.sd-b--hero .sd-card:focus-visible { outline-color: var(--p-inv-ink); }
+.sd-card__big { margin-top: auto; }
 .sd-b--hero .sd-card__go { margin-top: var(--s-4); }
 .sd-b--hero .sd-card__name { font-size: clamp(30px, 1.6vw + 20px, 42px); }
 .sd-card__big { margin-top: var(--s-4); font-size: 18px; color: var(--p-ink); }
