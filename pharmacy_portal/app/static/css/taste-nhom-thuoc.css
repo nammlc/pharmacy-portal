@@ -1,16 +1,12 @@
 /* ============================================================
    DANH MỤC THUỐC · lưới thẻ nhóm thuốc (thay danh sách gạch đầu dòng)
    - Mỗi nhóm là một thẻ: tên nhóm (chữ serif), thanh tỉ lệ so với nhóm đông nhất, số thuốc, mũi tên.
-   - Cùng họ với .tk-drug: thẻ trắng, bo 20px, thanh màu 4px ở đầu, 8 màu quay vòng như trang chủ (không tím).
-   - Máy tính 3 cột · máy tính bảng 2 cột · điện thoại 1 cột. Hover nhấc 2px; không hiệu ứng khi cuộn.
+   - Cùng họ với .tk-drug: thẻ trắng, bo 20px, một màu duy nhất (màu của trang, xanh ngọc).
+   - Máy tính 3 cột · máy tính bảng 2 cột · điện thoại 2 cột (chữ nhỏ). Hover nhấc 2px; không hiệu ứng khi cuộn.
    Tải SAU taste-mau.css (qua block head_extra của trang này).
    ============================================================ */
 .dm-groups { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gutter); }
-.dm-groups > li { --c: var(--c-teal); display: flex; min-width: 0; }
-.dm-groups > li:nth-child(8n+2) { --c: var(--c-blue); }  .dm-groups > li:nth-child(8n+3) { --c: var(--c-coral); }
-.dm-groups > li:nth-child(8n+4) { --c: var(--c-amber); } .dm-groups > li:nth-child(8n+5) { --c: var(--c-rose); }
-.dm-groups > li:nth-child(8n+6) { --c: var(--c-green); } .dm-groups > li:nth-child(8n+7) { --c: var(--c-cyan); }
-.dm-groups > li:nth-child(8n+8) { --c: var(--c-ochre); }
+.dm-groups > li { --c: var(--pc, var(--c-teal)); display: flex; min-width: 0; }
 
 .dm-card {
   position: relative; overflow: hidden; display: flex; flex-direction: column; width: 100%; min-height: 196px;
@@ -18,7 +14,6 @@
   border: 1px solid var(--tk-line); border-radius: var(--r-lg);
   transition: transform 120ms var(--ease), border-color 120ms var(--ease), box-shadow 120ms var(--ease), background-color 120ms var(--ease);
 }
-.dm-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--c); pointer-events: none; }
 
 .dm-card__name {
   flex: 1; margin: 0; font: 400 26px/1.22 var(--font-display); letter-spacing: -0.015em;
@@ -48,14 +43,16 @@
 
 @media (max-width: 1023px) { .dm-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dm-card__name { font-size: 24px; } }
 
-/* điện thoại: một cột, thẻ gọn lại, cả thẻ là vùng chạm */
+/* điện thoại: lưới 2 ô, chữ nhỏ lại, cả thẻ là vùng chạm */
 @media (max-width: 640px) {
-  .dm-groups { grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
-  .dm-card { min-height: 0; padding: var(--s-5) var(--s-4) var(--s-4); border-radius: var(--r-md); }
-  .dm-card__name { flex: none; font-size: 21px; }
-  .dm-card__bar { margin: var(--s-4) 0 var(--s-3); }
-  .dm-card__count b { font-size: 28px; }
-  .dm-card__go { width: 36px; height: 36px; }
+  .dm-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
+  .dm-card { min-height: 0; padding: var(--s-4) var(--s-3) var(--s-3); border-radius: var(--r-md); }
+    .dm-card__name { flex: 1; font-size: 16px; line-height: 1.3; letter-spacing: -0.01em; hyphens: auto; }
+  .dm-card__bar { height: 3px; margin: var(--s-3) 0 var(--s-2); }
+  .dm-card__count { font-size: 13px; }
+  .dm-card__count b { margin-right: 4px; font-size: 22px; }
+  .dm-card__go { width: 28px; height: 28px; }
+  .dm-card__go .tk-arrow { width: 13px; height: 13px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
