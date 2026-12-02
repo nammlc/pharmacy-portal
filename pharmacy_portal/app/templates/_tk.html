@@ -21,3 +21,16 @@
   </div>
 </a>
 {%- endmacro %}
+
+{# Thẻ nhóm thuốc: tên nhóm, thanh tỉ lệ so với nhóm đông nhất, số thuốc, mũi tên. Màu (--c) do danh sách .dm-groups quay vòng. #}
+{% macro the_nhom(ten, href, so_thuoc, lon_nhat) -%}
+{% set pct = ([(so_thuoc / lon_nhat * 100)|round|int, 4]|max) if (so_thuoc and lon_nhat) else 0 %}
+<a class="dm-card" href="{{ href }}">
+  <h2 class="dm-card__name">{{ ten }}</h2>
+  <span class="dm-card__bar" aria-hidden="true"><i style="--p: {{ pct }}%"></i></span>
+  <span class="dm-card__foot">
+    <span class="dm-card__count">{% if so_thuoc %}<b>{{ so_thuoc }}</b> thuốc{% else %}Chưa có thuốc{% endif %}</span>
+    <span class="dm-card__go">{{ arrow() }}</span>
+  </span>
+</a>
+{%- endmacro %}

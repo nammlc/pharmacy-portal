@@ -1,10 +1,13 @@
 {% extends "base.html" %}
-{% from "_tk.html" import o_tim, arrow %}
+{% from "_tk.html" import o_tim, arrow, the_nhom %}
 {% block title %}Danh mục thuốc{% endblock %}
 {% block meta_mo_ta %}Danh mục thuốc của Khoa Dược Bệnh viện Đa khoa Tâm Đức Cầu Quan: tra cứu theo nhóm dược lý, thành phần, chỉ định, chống chỉ định và liều dùng.{% endblock %}
 
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/taste-nhom-thuoc.css') }}">{% endblock %}
+
 {% block content %}
 {% set tong_thuoc = counts.values()|sum %}
+{% set lon_nhat = (counts.values()|list|max) if counts else 0 %}
 <section class="tk-head">
   <div class="tk-wrap">
     <h1 class="tk-h1">Danh mục thuốc theo nhóm dược lý</h1>
@@ -16,12 +19,9 @@
 <section class="tk-section" style="padding-top: var(--s-6)" aria-label="Các nhóm thuốc">
   <div class="tk-wrap">
     {% if phan_trang_nhom.items %}
-    <ul class="tk-rows">
+    <ul class="dm-groups">
       {% for nhom in phan_trang_nhom.items %}
-      <li><a class="tk-row" href="{{ url_for('dmt.xem_nhom', nhom_id=nhom.id) }}">
-        <span class="tk-row__name">{{ nhom.ten_nhom }}</span>
-        <span class="tk-row__end"><span class="tk-row__meta">{{ counts.get(nhom.id, 0) }} thuốc</span>{{ arrow() }}</span>
-      </a></li>
+      <li>{{ the_nhom(nhom.ten_nhom, url_for('dmt.xem_nhom', nhom_id=nhom.id), counts.get(nhom.id, 0), lon_nhat) }}</li>
       {% endfor %}
     </ul>
     {% set phan_trang = phan_trang_nhom %}

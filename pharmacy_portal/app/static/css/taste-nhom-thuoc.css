@@ -1,0 +1,65 @@
+/* ============================================================
+   DANH MỤC THUỐC · lưới thẻ nhóm thuốc (thay danh sách gạch đầu dòng)
+   - Mỗi nhóm là một thẻ: tên nhóm (chữ serif), thanh tỉ lệ so với nhóm đông nhất, số thuốc, mũi tên.
+   - Cùng họ với .tk-drug: thẻ trắng, bo 20px, thanh màu 4px ở đầu, 8 màu quay vòng như trang chủ (không tím).
+   - Máy tính 3 cột · máy tính bảng 2 cột · điện thoại 1 cột. Hover nhấc 2px; không hiệu ứng khi cuộn.
+   Tải SAU taste-mau.css (qua block head_extra của trang này).
+   ============================================================ */
+.dm-groups { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gutter); }
+.dm-groups > li { --c: var(--c-teal); display: flex; min-width: 0; }
+.dm-groups > li:nth-child(8n+2) { --c: var(--c-blue); }  .dm-groups > li:nth-child(8n+3) { --c: var(--c-coral); }
+.dm-groups > li:nth-child(8n+4) { --c: var(--c-amber); } .dm-groups > li:nth-child(8n+5) { --c: var(--c-rose); }
+.dm-groups > li:nth-child(8n+6) { --c: var(--c-green); } .dm-groups > li:nth-child(8n+7) { --c: var(--c-cyan); }
+.dm-groups > li:nth-child(8n+8) { --c: var(--c-ochre); }
+
+.dm-card {
+  position: relative; overflow: hidden; display: flex; flex-direction: column; width: 100%; min-height: 196px;
+  padding: var(--s-6) var(--s-5) var(--s-5); background: #fff; color: var(--p-ink); text-decoration: none;
+  border: 1px solid var(--tk-line); border-radius: var(--r-lg);
+  transition: transform 120ms var(--ease), border-color 120ms var(--ease), box-shadow 120ms var(--ease), background-color 120ms var(--ease);
+}
+.dm-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--c); pointer-events: none; }
+
+.dm-card__name {
+  flex: 1; margin: 0; font: 400 26px/1.22 var(--font-display); letter-spacing: -0.015em;
+  text-wrap: balance; overflow-wrap: break-word;
+}
+
+/* thanh tỉ lệ: độ dài = số thuốc của nhóm / số thuốc của nhóm đông nhất */
+.dm-card__bar { display: block; height: 4px; margin: var(--s-5) 0 var(--s-4); border-radius: 2px; overflow: hidden; background: color-mix(in srgb, var(--c) 14%, #fff); }
+.dm-card__bar i { display: block; height: 100%; width: var(--p, 0%); border-radius: inherit; background: var(--c); }
+
+.dm-card__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.dm-card__count { font-size: 15px; line-height: 1; color: var(--p-muted); }
+.dm-card__count b { margin-right: 6px; font: 400 34px/1 var(--font-display); letter-spacing: -0.02em; color: color-mix(in srgb, var(--c) 62%, var(--p-ink)); }
+.dm-card__go {
+  flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  background: color-mix(in srgb, var(--c) 12%, #fff); color: color-mix(in srgb, var(--c) 62%, var(--p-ink));
+  transition: background-color 120ms var(--ease), color 120ms var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dm-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--c) 45%, var(--tk-line-strong)); background: color-mix(in srgb, var(--c) 4%, #fff); box-shadow: 0 8px 24px rgba(29, 37, 48, .10); transition-duration: 180ms; }
+  .dm-card:hover .dm-card__go { background: var(--c); color: #fff; }
+  .dm-card:hover .tk-arrow { transform: translateX(2px); }
+}
+.dm-card:active { transform: translateY(0); }
+.dm-card:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+
+@media (max-width: 1023px) { .dm-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); } .dm-card__name { font-size: 24px; } }
+
+/* điện thoại: một cột, thẻ gọn lại, cả thẻ là vùng chạm */
+@media (max-width: 640px) {
+  .dm-groups { grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
+  .dm-card { min-height: 0; padding: var(--s-5) var(--s-4) var(--s-4); border-radius: var(--r-md); }
+  .dm-card__name { flex: none; font-size: 21px; }
+  .dm-card__bar { margin: var(--s-4) 0 var(--s-3); }
+  .dm-card__count b { font-size: 28px; }
+  .dm-card__go { width: 36px; height: 36px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dm-card, .dm-card__go { transition: none; }
+  .dm-card:hover { transform: none !important; }
+  .dm-card:hover .tk-arrow { transform: none !important; }
+}
