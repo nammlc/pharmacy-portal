@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ d.vct_tieu_de or 'Về chúng tôi' }}{% endblock %}
+{% block meta_mo_ta %}{% set mo_ta = ((d.vct_mo_ta_ngan or d.vct_gioi_thieu or '') | striptags) %}{% if mo_ta %}{{ mo_ta | truncate(158, False) }}{% else %}{{ super() }}{% endif %}{% endblock %}
 {% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/taste-ve-chung-toi.css') }}">{% endblock %}
 
 {% block content %}

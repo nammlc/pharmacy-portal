@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "_icons.html" import ic %}
 {% block title %}Tra cứu thông tin thuốc{% endblock %}
+{% block meta_robots %}{% if tu_khoa %}noindex, follow{% else %}{{ super() }}{% endif %}{% endblock %}
 {% block meta_mo_ta %}Tra cứu thông tin thuốc tại Khoa Dược BV Đa khoa Tâm Đức Cầu Quan: chỉ định, chống chỉ định, liều dùng theo đối tượng và tác dụng phụ.{% endblock %}
 
 {% block content %}

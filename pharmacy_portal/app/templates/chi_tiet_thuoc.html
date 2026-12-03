@@ -1,7 +1,12 @@
 {% extends "base.html" %}
 {% import "_thuoc_bai_bao.html" as bb %}
-{% block title %}{{ thuoc.ten_thuoc }}{% endblock %}
-{% block meta_mo_ta %}{{ thuoc.ten_thuoc }}{% if thuoc.hoat_chat %} ({{ thuoc.hoat_chat }}){% endif %}: chỉ định, chống chỉ định, liều dùng, tác dụng phụ, thận trọng. Thông tin thuốc của Khoa Dược Bệnh viện Đa khoa Tâm Đức Cầu Quan.{% endblock %}
+{% from "_seo.html" import mien_bao, thuoc_ld with context %}
+{% block title %}{{ thuoc.ten_thuoc }}{% if thuoc.hoat_chat and thuoc.hoat_chat | lower != thuoc.ten_thuoc | lower %} ({{ thuoc.hoat_chat }}){% endif %}: chỉ định, liều dùng{% endblock %}
+{% block seo_extra %}
+{{ mien_bao([('Trang chủ', '/'), ('Thông tin thuốc', url_for('ttth.index')), (thuoc.ten_thuoc, request.path)]) }}
+{{ thuoc_ld(thuoc.ten_thuoc, thuoc.hoat_chat, thuoc.dang_bao_che, thuoc.nha_san_xuat, none, thuoc.ngay_cap_nhat) }}
+{% endblock %}
+{% block meta_mo_ta %}{{ thuoc.ten_thuoc }}{% if thuoc.hoat_chat and thuoc.hoat_chat | lower != thuoc.ten_thuoc | lower %} ({{ thuoc.hoat_chat }}){% endif %}: chỉ định, chống chỉ định, liều dùng, tác dụng phụ, thận trọng. Thông tin thuốc của Khoa Dược Bệnh viện Đa khoa Tâm Đức Cầu Quan.{% endblock %}
 {% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/taste-chi-tiet-thuoc.css') }}">{% endblock %}
 {% block scripts_extra %}<script src="{{ url_for('static', filename='js/thx-ct.js') }}" defer></script>{% endblock %}
 

@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "_icons.html" import ic %}
 {% block title %}Kết quả tìm kiếm — "{{ tu_khoa }}"{% endblock %}
+{% block meta_robots %}noindex, follow{% endblock %}
 
 {% block content %}
 {% set tong_ket_qua = phan_trang_dmt.total + phan_trang_ntbv.total %}

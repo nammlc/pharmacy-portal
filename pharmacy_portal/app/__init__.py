@@ -71,6 +71,10 @@ def create_app(config_class=Config):
     from app.utils import tinh_cache as _tinh_cache
     _tinh_cache.dang_ky(app)
 
+    # Biến SEO dùng chung cho <head> (canonical, hậu tố "Trang N"): app/utils/seo_meta.py
+    from app.utils import seo_meta as _seo_meta
+    _seo_meta.dang_ky(app)
+
     @app.template_filter("chuan_hoa_url")
     def chuan_hoa_url(url):
         """

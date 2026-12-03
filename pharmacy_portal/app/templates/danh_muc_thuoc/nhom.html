@@ -1,6 +1,10 @@
 {% extends "base.html" %}
 {% from "_tk.html" import o_tim, the_thuoc %}
-{% block title %}{{ nhom.ten_nhom }}{% endblock %}
+{% from "_seo.html" import mien_bao with context %}
+{% block title %}Thuốc nhóm {{ nhom.ten_nhom }}{% endblock %}
+{% block meta_mo_ta %}Danh sách thuốc thuộc nhóm {{ nhom.ten_nhom }} trong Danh mục thuốc của Khoa Dược Bệnh viện Đa khoa Tâm Đức Cầu Quan{% if phan_trang and phan_trang.total %} ({{ phan_trang.total }} thuốc){% endif %}: biệt dược và hoạt chất.{% endblock %}
+{% block meta_robots %}{% if tu_khoa %}noindex, follow{% else %}{{ super() }}{% endif %}{% endblock %}
+{% block seo_extra %}{{ mien_bao([('Trang chủ', '/'), ('Danh mục thuốc', url_for('dmt.index')), (nhom.ten_nhom, request.path)]) }}{% endblock %}
 
 {% block content %}
 <section class="tk-head">

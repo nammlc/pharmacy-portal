@@ -1,5 +1,8 @@
 {% extends "base.html" %}
+{% from "_seo.html" import mien_bao with context %}
 {% block title %}{{ bai_viet.tieu_de }}{% endblock %}
+{% block meta_mo_ta %}{{ (((bai_viet.noi_dung or '') | striptags) or bai_viet.tieu_de) | truncate(158, False) }}{% endblock %}
+{% block seo_extra %}{{ mien_bao([('Trang chủ', '/'), ('Thông tin cho bệnh nhân', url_for('ttbn.index')), (bai_viet.tieu_de, request.path)]) }}{% endblock %}
 
 {% block content %}
 <section class="tk-head"><div class="tk-wrap">

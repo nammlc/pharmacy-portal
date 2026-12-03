@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_icons.html" import ic %}
+{% from "_seo.html" import mien_bao with context %}
 {% set a = tt.hoat_chat_a.ten_hoat_chat %}
 {% set b = tt.hoat_chat_b.ten_hoat_chat %}
 {% set nhan = {'nhe':'Nhẹ','trung_binh':'Trung bình','nang':'Nghiêm trọng','chong_chi_dinh':'Chống chỉ định'} %}
@@ -7,6 +8,7 @@
 {% block title %}Tương tác {{ a }} + {{ b }}{% endblock %}
 {% block meta_mo_ta %}Tương tác giữa {{ a }} và {{ b }} (mức {{ nhan.get(tt.muc_do, tt.muc_do)|lower }}): cơ chế, hậu quả lâm sàng và hướng xử trí. Khoa Dược BV Đa khoa Tâm Đức Cầu Quan.{% endblock %}
 {% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/taste-tuong-tac.css') }}">{% endblock %}
+{% block seo_extra %}{{ mien_bao([('Trang chủ', '/'), ('Tương tác thuốc', url_for('ttt.index')), (a ~ ' + ' ~ b, request.path)]) }}{% endblock %}
 
 {% block content %}
 {% set cac_muc = [('Cơ chế', tt.co_che), ('Hậu quả lâm sàng', tt.hau_qua_lam_sang), ('Xử trí', tt.xu_tri)] %}

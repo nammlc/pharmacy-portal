@@ -1,0 +1,46 @@
+{# Macro JSON-LD (dữ liệu có cấu trúc) cho Google. CHỈ nằm trong <head>, không hiển thị ra giao diện.
+   Dùng:  {% from "_seo.html" import mien_bao, bai_viet_ld, thuoc_ld with context %}
+   Mọi giá trị lấy từ dữ liệu có thật trên trang; trường nào trống thì bỏ hẳn, không điền bừa. #}
+
+{% macro mien_bao(muc) -%}
+{#- muc = [(tên hiển thị, đường dẫn như /danh-muc-thuoc/)]; mục cuối = trang hiện tại (dùng url_chuan). -#}
+{% set ns = namespace(ds=[]) %}
+{% for ten, duong_dan in muc %}
+  {% set ns.ds = ns.ds + [{"@type": "ListItem", "position": loop.index, "name": ten,
+                           "item": (url_chuan if loop.last else url_goc ~ duong_dan)}] %}
+{% endfor %}
+<script type="application/ld+json">{{ {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": ns.ds} | tojson }}</script>
+{%- endmacro %}
+
+{% macro bai_viet_ld(bv, tac_gia, anh) -%}
+{% set d = {
+  "@context": "https://schema.org", "@type": "BlogPosting",
+  "mainEntityOfPage": {"@type": "WebPage", "@id": url_chuan},
+  "headline": (bv.tieu_de | truncate(110, False)),
+  "inLanguage": "vi",
+  "datePublished": ((bv.ngay_xuat_ban or bv.ngay_tao).strftime('%Y-%m-%dT%H:%M:%SZ')),
+  "author": {"@type": "Person", "name": tac_gia} if tac_gia else {"@type": "Organization", "name": "Khoa Dược BVĐK Tâm Đức Cầu Quan"},
+  "publisher": {"@type": "Organization", "name": "Khoa Dược – Bệnh viện Đa khoa Tâm Đức Cầu Quan",
+                "logo": {"@type": "ImageObject", "url": url_goc ~ url_for('static', filename='images/logo.png')}},
+} %}
+{% if bv.ngay_cap_nhat %}{% set _ = d.update({"dateModified": bv.ngay_cap_nhat.strftime('%Y-%m-%dT%H:%M:%SZ')}) %}{% endif %}
+{% if anh %}{% set _ = d.update({"image": [anh]}) %}{% endif %}
+{% if bv.mo_ta_ngan %}{% set _ = d.update({"description": bv.mo_ta_ngan | striptags | trim}) %}{% endif %}
+{% if bv.danh_muc %}{% set _ = d.update({"articleSection": bv.danh_muc.ten}) %}{% endif %}
+<script type="application/ld+json">{{ d | tojson }}</script>
+{%- endmacro %}
+
+{% macro thuoc_ld(ten, hoat_chat, dang_bao_che, nha_san_xuat, anh, cap_nhat) -%}
+{% set thuoc = {"@type": "Drug", "name": ten} %}
+{% if hoat_chat %}{% set _ = thuoc.update({"activeIngredient": hoat_chat}) %}{% endif %}
+{% if dang_bao_che %}{% set _ = thuoc.update({"dosageForm": dang_bao_che}) %}{% endif %}
+{% if nha_san_xuat %}{% set _ = thuoc.update({"manufacturer": {"@type": "Organization", "name": nha_san_xuat}}) %}{% endif %}
+{% set d = {
+  "@context": "https://schema.org", "@type": "MedicalWebPage",
+  "name": ten, "url": url_chuan, "inLanguage": "vi", "about": thuoc,
+  "publisher": {"@type": "Organization", "name": "Khoa Dược – Bệnh viện Đa khoa Tâm Đức Cầu Quan"},
+} %}
+{% if cap_nhat %}{% set _ = d.update({"dateModified": cap_nhat.strftime('%Y-%m-%dT%H:%M:%SZ')}) %}{% endif %}
+{% if anh %}{% set _ = d.update({"primaryImageOfPage": {"@type": "ImageObject", "url": anh}}) %}{% endif %}
+<script type="application/ld+json">{{ d | tojson }}</script>
+{%- endmacro %}

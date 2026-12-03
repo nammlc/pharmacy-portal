@@ -1,8 +1,24 @@
 {% extends "base.html" %}
 {% from "_icons.html" import ic %}
 {% from "bai_viet/_the.html" import the, ngay, nhan_dm %}
+{% from "_seo.html" import mien_bao, bai_viet_ld with context %}
 {% block title %}{{ bai_viet.tieu_de }}{% endblock %}
-{% block meta_mo_ta %}{{ (bai_viet.mo_ta_ngan or bai_viet.tieu_de) | striptags | truncate(160, True) }}{% endblock %}
+{% block meta_mo_ta %}{{ (bai_viet.mo_ta_ngan or ((bai_viet.noi_dung or '') | striptags) or bai_viet.tieu_de) | striptags | truncate(158, False) }}{% endblock %}
+{% block og_loai %}article{% endblock %}
+{% block og_anh %}{{ (bai_viet.anh_dai_dien | url_tuyet_doi) or (url_goc ~ url_for('static', filename='images/logo.png')) }}{% endblock %}
+{% block twitter_card %}{{ 'summary_large_image' if (bai_viet.anh_dai_dien | url_tuyet_doi) else 'summary' }}{% endblock %}
+{% block og_them %}
+<meta property="article:published_time" content="{{ (bai_viet.ngay_xuat_ban or bai_viet.ngay_tao).strftime('%Y-%m-%dT%H:%M:%SZ') }}">
+{% if bai_viet.ngay_cap_nhat %}<meta property="article:modified_time" content="{{ bai_viet.ngay_cap_nhat.strftime('%Y-%m-%dT%H:%M:%SZ') }}">{% endif %}
+{% if bai_viet.danh_muc %}<meta property="article:section" content="{{ bai_viet.danh_muc.ten }}">{% endif %}
+{% endblock %}
+{% block seo_extra %}
+{% set muc = [('Trang chủ', '/'), ('Bài viết', url_for('bv.index'))] %}
+{% if bai_viet.danh_muc %}{% set muc = muc + [(bai_viet.danh_muc.ten, url_for('bv.index', danh_muc=bai_viet.danh_muc.slug))] %}{% endif %}
+{{ mien_bao(muc + [(bai_viet.tieu_de, request.path)]) }}
+{% set tg = (bai_viet.tac_gia.ho_ten or bai_viet.tac_gia.ten_dang_nhap) if bai_viet.tac_gia else '' %}
+{{ bai_viet_ld(bai_viet, tg, bai_viet.anh_dai_dien | url_tuyet_doi) }}
+{% endblock %}
 {% block og_tieu_de %}{{ bai_viet.tieu_de }}{% endblock %}
 {% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/taste-bai-viet.css') }}">{% endblock %}
 {% block scripts_extra %}<script src="{{ url_for('static', filename='js/bai-viet.js') }}" defer></script>{% endblock %}

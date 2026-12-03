@@ -2,6 +2,7 @@
 {% from "_icons.html" import ic %}
 {% from "bai_viet/_the.html" import the %}
 {% block title %}Kết quả tìm kiếm - Bài viết{% endblock %}
+{% block meta_robots %}noindex, follow{% endblock %}
 {% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='css/taste-bai-viet.css') }}">{% endblock %}
 
 {% block content %}
