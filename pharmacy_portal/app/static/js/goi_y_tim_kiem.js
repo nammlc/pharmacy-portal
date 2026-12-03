@@ -25,6 +25,39 @@
     );
   }
 
+
+  // ---- Lịch sử tìm kiếm trong cookie "pp_ls": 4 từ khoá gần nhất, CHỈ lưu khi khách đã bấm "Đồng ý" cookie (pp_dongy=1) ----
+  var LS_TEN = "pp_ls", LS_TOI_DA = 4, LS_HAN = 60 * 60 * 24 * 90, LS_DAI_TOI_DA = 50;
+
+  function doc_cookie(ten) {
+    var m = document.cookie.match(new RegExp("(?:^|; )" + ten + "=([^;]*)"));
+    return m ? m[1] : "";
+  }
+  function duoc_luu() { return doc_cookie("pp_dongy") === "1"; }
+
+  function doc_lich_su() {
+    if (!duoc_luu()) return [];
+    try {
+      var ds = JSON.parse(decodeURIComponent(doc_cookie(LS_TEN) || "[]"));
+      return Array.isArray(ds) ? ds.filter(function (x) { return typeof x === "string" && x; }).slice(0, LS_TOI_DA) : [];
+    } catch (e) { return []; }
+  }
+  function ghi_lich_su(ds) {
+    document.cookie = LS_TEN + "=" + encodeURIComponent(JSON.stringify(ds)) + "; max-age=" + LS_HAN +
+      "; path=/; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "");
+  }
+  function them_lich_su(tu) {
+    if (!duoc_luu()) return;
+    tu = (tu || "").replace(/\s+/g, " ").trim().slice(0, LS_DAI_TOI_DA);
+    if (tu.length < 2) return;
+    var ds = doc_lich_su().filter(function (x) { return x.toLowerCase() !== tu.toLowerCase(); });
+    ds.unshift(tu);                       // mới nhất lên đầu, trùng thì đưa lên đầu thay vì lưu 2 lần
+    ghi_lich_su(ds.slice(0, LS_TOI_DA));
+  }
+  function xoa_lich_su() {
+    document.cookie = LS_TEN + "=; max-age=0; path=/; SameSite=Lax";
+  }
+
   function debounce(fn, cho) {
     var t;
     return function () {
@@ -141,6 +174,26 @@
       trang_thai.textContent = danh_sach.length + " gợi ý, dùng phím mũi tên lên xuống để chọn";
     }
 
+    // Ô trống + đã đồng ý cookie -> hiện 4 từ khoá tìm gần nhất (không áp dụng cho ô "điền tên" ở trang Tương tác thuốc)
+    function ve_lich_su() {
+      if (che_do_dien) return;
+      var ds = doc_lich_su();
+      if (!ds.length) { dong(); return; }
+      danh_sach = ds.map(function (t) { return { ten: t, ls: true }; });
+      dang_chon = -1;
+      hop.innerHTML =
+        '<div class="goi-y-ls-dau"><span>Tìm kiếm gần đây</span>' +
+        '<button type="button" class="goi-y-ls-xoa">Xóa lịch sử</button></div>' +
+        danh_sach.map(function (it, i) {
+          return '<div class="goi-y-item goi-y-ls" role="option" id="' + uid + '-' + i + '" aria-selected="false" data-idx="' + i + '">' +
+            '<svg class="goi-y-ls-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' +
+            '<div class="goi-y-noidung"><span class="goi-y-ten">' + thoat_html(it.ten) + "</span></div></div>";
+        }).join("");
+      hop.hidden = false;
+      input.setAttribute("aria-expanded", "true");
+      trang_thai.textContent = danh_sach.length + " tìm kiếm gần đây, dùng phím mũi tên lên xuống để chọn";
+    }
+
     function to_dam_dang_chon() {
       var muc = hop.querySelectorAll(".goi-y-item");
       muc.forEach(function (el, i) {
@@ -155,6 +208,14 @@
     function chon(i) {
       var it = danh_sach[i];
       if (!it) return;
+      if (it.ls) {                              // chọn từ khoá cũ: điền vào ô rồi tìm luôn
+        input.value = it.ten;
+        if (an_input) an_input.value = it.ten;
+        dong();
+        if (form) { if (form.requestSubmit) form.requestSubmit(); else form.submit(); }
+        return;
+      }
+      if (!che_do_dien) them_lich_su(it.ten);   // chọn gợi ý thuốc -> nhớ tên thuốc đó
       if (che_do_dien) {                       // điền vào ô, người dùng bấm "Tra cứu" sau
         input.value = it.ten;
         if (an_input) an_input.value = it.ten;
@@ -167,6 +228,11 @@
 
     hop.addEventListener("mousedown", function (e) {
       // mousedown (không phải click) để chạy trước khi input mất focus và đóng dropdown
+      if (e.target.closest(".goi-y-ls-xoa")) {
+        e.preventDefault();
+        xoa_lich_su(); dong(); input.focus();
+        return;
+      }
       var el = e.target.closest(".goi-y-item");
       if (!el) return;
       if (che_do_dien) e.preventDefault();     // không để ô nhập mất focus
@@ -175,7 +241,11 @@
 
     var tim = debounce(function () {
       var q = input.value.trim();
-      if (q.length < 2) { dong(); return; }
+      if (q.length < 2) {
+        bo_dem++;                               // bỏ kết quả fetch cũ trả về muộn
+        if (!q) ve_lich_su(); else dong();
+        return;
+      }
       var luot = ++bo_dem;
       var api = input.dataset.goiYUrl || ("/api/goi-y-tim-kiem?scope=" + encodeURIComponent(pham_vi));
       fetch(api + (api.indexOf("?") === -1 ? "?" : "&") + "q=" + encodeURIComponent(q))
@@ -189,8 +259,14 @@
 
     input.addEventListener("input", tim);
     input.addEventListener("focus", function () {
-      if (danh_sach.length) ve();
+      if (!input.value.trim()) ve_lich_su();
+      else if (danh_sach.length) ve();
     });
+    input.addEventListener("click", function () {      // đã focus sẵn rồi bấm lại vào ô
+      if (hop.hidden && !input.value.trim()) ve_lich_su();
+    });
+    // Ghi từ khoá khi gửi form tìm kiếm (Enter hoặc bấm nút)
+    if (form && !che_do_dien) form.addEventListener("submit", function () { them_lich_su(input.value); });
     input.addEventListener("keydown", function (e) {
       if (hop.hidden) return;
       if (e.key === "ArrowDown") {

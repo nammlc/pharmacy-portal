@@ -9,6 +9,8 @@
   function luu(giaTri) {
     document.cookie = "pp_dongy=" + giaTri + "; max-age=" + HAN + "; path=/; SameSite=Lax" +
       (location.protocol === "https:" ? "; Secure" : "");
+    // Từ chối -> xoá luôn lịch sử tìm kiếm (pp_ls) đã lưu trước đó
+    if (giaTri === "0") document.cookie = "pp_ls=; max-age=0; path=/; SameSite=Lax";
     banner.hidden = true;
   }
 

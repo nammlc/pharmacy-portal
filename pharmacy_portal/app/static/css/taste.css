@@ -313,6 +313,14 @@ body { background: var(--p-bg); color: var(--p-ink); font: 400 17px/1.6 var(--fo
 
 /* ---------- cookie: một dải phẳng, không bóng ---------- */
 .pp-cookie { background: #fff !important; border: 1px solid var(--tk-line-strong); border-radius: var(--r-md) !important; box-shadow: none !important; color: var(--p-ink); }
+/* nút banner cookie: hai nút cùng cỡ 44px, "Từ chối" rõ không kém "Đồng ý" (trước đây chữ gần trắng trên nền trắng nên không đọc được) */
+.pp-cookie p { color: var(--p-ink); font-size: 15px; line-height: 1.5; }
+.pp-cookie .pp-cookie-btn { min-height: 44px; padding: 0 22px; border-radius: var(--r-btn) !important; font: 500 15px/1 var(--font-text); }
+.pp-cookie .pp-cookie-yes { background: var(--p-action); color: var(--p-accent-ink); border: 1px solid var(--p-action); }
+.pp-cookie .pp-cookie-no { background: #fff; color: var(--p-ink); border: 2px solid var(--p-ink); font-weight: 600; }
+.pp-cookie .pp-cookie-no:hover { background: var(--p-ink); color: #fff; opacity: 1; }
+.pp-cookie .pp-cookie-no:focus-visible, .pp-cookie .pp-cookie-yes:focus-visible { outline: 3px solid var(--p-ink); outline-offset: 2px; }
+@media (max-width: 560px) { .pp-cookie .pp-cookie-btns { width: 100%; } .pp-cookie .pp-cookie-btn { flex: 1; } }
 
 /* ---------- giảm chuyển động: mọi thứ đứng yên, không gì bị ẩn ---------- */
 @media (prefers-reduced-motion: reduce) {
@@ -464,3 +472,12 @@ input:focus, select:focus, textarea:focus { border-color: var(--p-action); box-s
 .goi-y-badge { background: var(--p-surface); color: var(--p-ink); font: 500 12.5px/1 var(--font-text); padding: 4px 10px; }
 .goi-y-anh { background: #fff; border-color: var(--tk-line); border-radius: var(--r-sm); object-fit: contain; }
 .goi-y-anh-trong { background: var(--p-surface); color: var(--p-muted); }
+
+
+/* ---------- lịch sử tìm kiếm (cookie pp_ls, 4 từ khoá gần nhất) ---------- */
+.goi-y-ls-dau { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px 6px; font: 500 13px/1 var(--font-text); color: var(--p-muted); }
+.goi-y-ls-xoa { border: 0; background: none; padding: 6px 4px; font: 500 13px/1 var(--font-text); color: var(--p-ink); text-decoration: underline; cursor: pointer; }
+.goi-y-ls-xoa:hover { color: var(--p-accent, var(--p-ink)); }
+.goi-y-item.goi-y-ls { min-height: 44px; }
+.goi-y-ls-icon { flex: 0 0 auto; width: 18px; height: 18px; color: var(--p-muted); }
+.goi-y-ls .goi-y-ten { font-weight: 500; }
