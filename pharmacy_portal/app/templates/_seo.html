@@ -31,13 +31,12 @@
 {%- endmacro %}
 
 {% macro thuoc_ld(ten, hoat_chat, dang_bao_che, nha_san_xuat, anh, cap_nhat) -%}
-{% set thuoc = {"@type": "Drug", "name": ten} %}
-{% if hoat_chat %}{% set _ = thuoc.update({"activeIngredient": hoat_chat}) %}{% endif %}
-{% if dang_bao_che %}{% set _ = thuoc.update({"dosageForm": dang_bao_che}) %}{% endif %}
-{% if nha_san_xuat %}{% set _ = thuoc.update({"manufacturer": {"@type": "Organization", "name": nha_san_xuat}}) %}{% endif %}
+{#- KHÔNG dùng @type "Drug": schema.org xếp Drug là con của Product nên Google đưa vào "Product snippets" và báo lỗi
+    thiếu offers/review/aggregateRating. Dùng MedicalWebPage + about:MedicalEntity (không thuộc nhóm Product). -#}
 {% set d = {
   "@context": "https://schema.org", "@type": "MedicalWebPage",
-  "name": ten, "url": url_chuan, "inLanguage": "vi", "about": thuoc,
+  "name": ten, "url": url_chuan, "inLanguage": "vi",
+  "about": {"@type": "MedicalEntity", "name": ten},
   "publisher": {"@type": "Organization", "name": "Khoa Dược – Bệnh viện Đa khoa Tâm Đức Cầu Quan"},
 } %}
 {% if cap_nhat %}{% set _ = d.update({"dateModified": cap_nhat.strftime('%Y-%m-%dT%H:%M:%SZ')}) %}{% endif %}
