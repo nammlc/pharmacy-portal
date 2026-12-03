@@ -79,6 +79,15 @@ class SeoCongKhai(Co):
         self.assertIn("Disallow: /admin/", r)
         self.assertIn("/sitemap.xml", r)
 
+    def test_footer_has_address_phones_and_lazy_map(self):
+        h = self.trang("/")
+        foot = h[h.index('<footer class="tk-foot">'):]
+        self.assertIn("Quốc lộ 45", foot)
+        for tel in ("tel:0914788567", "tel:0912437858"):
+            self.assertIn(tel, foot)
+        self.assertRegex(foot, r'<iframe[^>]+maps[^>]+loading="lazy"')
+        self.assertIn("maps.app.goo.gl/GW9tPPa9FmP1XKqi9", foot)
+
 
 if __name__ == "__main__":
     unittest.main()

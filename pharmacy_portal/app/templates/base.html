@@ -32,12 +32,20 @@
   "name": "Bệnh viện Đa khoa Tâm Đức Cầu Quan",
   "alternateName": "BVĐK Tâm Đức Cầu Quan",
   "logo": "{{ url_goc ~ url_for('static', filename='images/logo.png') }}",
+  "address": {"@type": "PostalAddress", "streetAddress": "Quốc lộ 45, khu vực Cầu Quan, xã Trung Chính, huyện Nông Cống", "addressRegion": "Thanh Hóa", "addressCountry": "VN"},
+  "geo": {"@type": "GeoCoordinates", "latitude": 19.7070691, "longitude": 105.6901694},
+  "hasMap": "https://maps.app.goo.gl/GW9tPPa9FmP1XKqi9",
   "url": "https://benhviendakhoatamduccauquan.vn",
   "department": {
     "@type": "Pharmacy",
     "name": "Khoa Dược – Cổng Tra Cứu Dược",
     "alternateName": ["Khoa Dược BVĐK Tâm Đức Cầu Quan", "Dược BVĐK Tâm Đức Cầu Quan"],
-    "url": "{{ url_goc }}"
+    "url": "{{ url_goc }}",
+    "image": "{{ url_goc ~ url_for('static', filename='images/logo.png') }}",
+    "telephone": ["+84914788567", "+84912437858"],
+    "geo": {"@type": "GeoCoordinates", "latitude": 19.7070691, "longitude": 105.6901694},
+    "hasMap": "https://maps.app.goo.gl/GW9tPPa9FmP1XKqi9",
+    "address": {"@type": "PostalAddress", "streetAddress": "Quốc lộ 45, khu vực Cầu Quan, xã Trung Chính, huyện Nông Cống", "addressRegion": "Thanh Hóa", "addressCountry": "VN"}
   }
 }
 </script>
@@ -116,17 +124,17 @@
       <a class="tk-btn tk-btn--primary" href="{{ url_for('dmt.index') }}">Tìm thuốc <svg class="tk-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </div>
     <div class="tk-foot__cols">
-      <div>
+      <div class="tk-foot__about">
         <div class="tk-foot__brand"><img src="{{ url_for('static', filename='images/logo.png') }}" alt="" width="40" height="40">Khoa Dược</div>
         <p>Bệnh viện Đa khoa Tâm Đức Cầu Quan. Dữ liệu chỉ dùng tham khảo trong nội bộ, luôn đối chiếu với dược thư và quy trình chuyên môn hiện hành.</p>
       </div>
-      <div>
+      <nav aria-label="Tra cứu">
         <h4>Tra cứu</h4>
         <ul>
           {% for ep_, bp_, ten, mo_ta in tra_cuu %}<li><a href="{{ url_for(ep_) }}">{{ ten }}</a></li>{% endfor %}
         </ul>
-      </div>
-      <div>
+      </nav>
+      <nav aria-label="Khoa Dược">
         <h4>Khoa Dược</h4>
         <ul>
           <li><a href="{{ url_for('bv.index') }}">Bài viết – Thông báo</a></li>
@@ -134,16 +142,27 @@
           <li><a href="{{ url_for('main.ve_chung_toi') }}">Về chúng tôi</a></li>
           <li><a href="https://benhviendakhoatamduccauquan.vn" rel="noopener" target="_blank">Trang chính thức của bệnh viện</a></li>
         </ul>
+      </nav>
+    </div>
+    <div class="tk-foot__visit">
+      <div class="tk-foot__where">
+        <h4>Liên hệ và vị trí</h4>
+        <p class="tk-foot__place">Bệnh viện Đa khoa Tâm Đức Cầu Quan</p>
+        <dl class="tk-foot__facts">
+          <div><dt>Địa chỉ</dt><dd><address>Quốc lộ 45, khu vực Cầu Quan, xã Trung Chính, huyện Nông Cống, tỉnh Thanh Hóa</address></dd></div>
+          <div><dt>Điện thoại</dt><dd><a href="tel:0914788567">0914.788.567</a> · <a href="tel:0912437858">0912.437.858</a></dd></div>
+          <div><dt>Trưởng khoa dược</dt><dd>DS CK.I Tống Văn Tuấn</dd></div>
+        </dl>
+        <div class="tk-foot__acts">
+          <a class="tk-btn tk-btn--primary" href="https://www.google.com/maps/dir/?api=1&amp;destination=19.7070691,105.6901694" target="_blank" rel="noopener">Chỉ đường</a>
+          <a class="tk-btn tk-btn--secondary" href="https://maps.app.goo.gl/GW9tPPa9FmP1XKqi9" target="_blank" rel="noopener">Mở Google Maps</a>
+        </div>
       </div>
-      <div>
-        <h4>Liên hệ</h4>
-        <ul>
-          <li>Trưởng khoa dược: DS CK.I Tống Văn Tuấn</li>
-          <li><a href="tel:0961256092">0961.256.092</a> · Le Cong Nam</li>
-        </ul>
+      <div class="tk-foot__map">
+        <iframe title="Bản đồ vị trí Bệnh viện Đa khoa Tâm Đức Cầu Quan" src="https://www.google.com/maps?q=19.7070691,105.6901694&amp;z=16&amp;hl=vi&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
       </div>
     </div>
-    <div class="tk-foot__legal"><span>© 2026 Khoa Dược · BVĐK Tâm Đức Cầu Quan</span><span>Independently developed by Le Cong Nam</span></div>
+    <div class="tk-foot__legal"><span>© 2026 Khoa Dược · BVĐK Tâm Đức Cầu Quan</span><span>Independently developed by Le Cong Nam · <a href="tel:0961256092">0961.256.092</a></span></div>
   </div>
 </footer>
 
