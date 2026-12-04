@@ -236,5 +236,14 @@
     });
   }
 
+  // Rời trang (bấm link, nút Back) khi khung xem ảnh còn mở: đóng lại để trang khôi phục từ bộ nhớ đệm không bị khoá cuộn
+  window.addEventListener("pagehide", function () { dong(); });
+  window.addEventListener("pageshow", function (e) {
+    if (!e.persisted) return;
+    dong();
+    var sheet = document.getElementById("tkSheet");            // menu điện thoại đang mở thì giữ nguyên khoá cuộn
+    if (!dangMo() && (!sheet || sheet.hidden)) document.documentElement.style.overflow = "";
+  });
+
   document.addEventListener("DOMContentLoaded", ganSuKien);
 })();
