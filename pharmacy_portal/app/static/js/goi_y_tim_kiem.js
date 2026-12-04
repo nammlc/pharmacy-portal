@@ -261,6 +261,7 @@
     input.addEventListener("focus", function () {
       if (!input.value.trim()) ve_lich_su();
       else if (danh_sach.length) ve();
+      else if (input.value.trim().length >= 2) tim();    // ô đã có sẵn từ khoá (trang kết quả): bấm vào là gợi ý luôn
     });
     input.addEventListener("click", function () {      // đã focus sẵn rồi bấm lại vào ô
       if (hop.hidden && !input.value.trim()) ve_lich_su();

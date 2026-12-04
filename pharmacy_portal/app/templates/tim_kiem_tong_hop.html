@@ -19,7 +19,7 @@
 <div class="tk-wrap tk-searchrow">
   <form class="tk-search" role="search" autocomplete="off" method="get" action="{{ url_for('main.tim_kiem') }}">
     <svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input aria-label="Tên biệt dược hoặc hoạt chất" enterkeyhint="search" type="text" name="q" value="{{ tu_khoa }}" placeholder="Tên biệt dược hoặc hoạt chất">
+    <input aria-label="Tên biệt dược hoặc hoạt chất" enterkeyhint="search" type="text" name="q" value="{{ tu_khoa }}" placeholder="Tên biệt dược hoặc hoạt chất" data-goi-y="all">
     <button type="submit" class="tk-btn tk-btn--primary">Tìm</button>
   </form>
 </div>
