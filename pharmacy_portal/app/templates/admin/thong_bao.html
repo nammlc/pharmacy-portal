@@ -67,6 +67,12 @@
         <span class="tb-state {{ 'cu' if t.da_doc else 'moi' }}">{{ 'Đã đọc' if t.da_doc else 'Chưa đọc' }}</span>
       </span>
     </a>
+    <form method="post" action="{{ url_for('admin_thong_bao.xoa', tb_id=t.id) }}" class="tb-delete-form" onsubmit="return confirm('Xóa thông báo này khỏi danh sách chung cho tất cả tài khoản?');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="trang" value="{{ trang }}">
+      <input type="hidden" name="chua_doc" value="{{ 1 if chi_chua_doc else 0 }}">
+      <button class="tb-delete-btn" type="submit" aria-label="Xóa thông báo: {{ t.tieu_de }}" title="Xóa thông báo">{{ ic('trash', 16) }}</button>
+    </form>
   </li>
   {% endfor %}
 </ul>

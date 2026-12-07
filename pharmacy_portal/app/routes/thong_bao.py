@@ -87,6 +87,20 @@ def mo(tb_id):
     return redirect(duong_dan_noi_bo(tb.url) or url_for("admin_thong_bao.danh_sach"))
 
 
+@bp_admin.post("/xoa/<int:tb_id>")
+def xoa(tb_id):
+    if not TB.xoa_thong_bao(tb_id):
+        abort(404)
+    flash("Đã xóa thông báo khỏi danh sách chung.", "success")
+    try:
+        trang = max(1, int(request.form.get("trang", 1)))
+    except (TypeError, ValueError):
+        trang = 1
+    chua_doc = request.form.get("chua_doc") == "1"
+    return redirect(url_for("admin_thong_bao.danh_sach", trang=trang,
+                            chua_doc=1 if chua_doc else None))
+
+
 @bp_admin.post("/doc-tat-ca")
 def doc_tat_ca_trang():
     TB.danh_dau_da_doc()

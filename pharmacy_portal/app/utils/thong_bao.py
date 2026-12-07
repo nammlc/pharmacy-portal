@@ -91,6 +91,19 @@ def danh_dau_da_doc(thong_bao_id=None):
     return n
 
 
+def xoa_thong_bao(thong_bao_id):
+    """Xóa một sự kiện chung và mọi bản sao cũ của sự kiện đó."""
+    tb = db.session.get(ThongBao, thong_bao_id)
+    if tb is None:
+        return False
+    if tb.khoa_gop:
+        ThongBao.query.filter_by(khoa_gop=tb.khoa_gop).delete(synchronize_session=False)
+    else:
+        db.session.delete(tb)
+    db.session.commit()
+    return True
+
+
 def dong_bo_da_doc_theo_khoa(khoa_gop):
     """Khi xử lý xong, đánh dấu thông báo dùng chung của sự kiện là đã đọc."""
     if khoa_gop:
