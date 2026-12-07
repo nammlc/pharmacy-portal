@@ -161,7 +161,7 @@ def admin_tra_loi(khach, admin, noi_dung_tho):
     db.session.add(tn)
     TinNhanRieng.query.filter_by(khach_id=khach.id, tu="khach", da_doc_admin=False).update({"da_doc_admin": True})
     khach.lan_cuoi = bay_gio
-    TB.dong_bo_da_doc_theo_khoa(f"chat:{khach.id}", admin.id)
+    TB.dong_bo_da_doc_theo_khoa(f"chat:{khach.id}")
     db.session.commit()
     return tn, None
 

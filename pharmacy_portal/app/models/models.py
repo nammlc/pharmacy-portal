@@ -510,7 +510,7 @@ class TinNhanRieng(db.Model):
 
 
 class ThongBao(db.Model):
-    """Thông báo cho TỪNG admin (chuông ở thanh trên trang quản trị). Cùng 1 nguồn (khoa_gop) mà chưa đọc thì gộp lại."""
+    """Thông báo dùng chung trên chuông quản trị; khoa_gop gom các sự kiện cùng nguồn."""
     __tablename__ = "thong_bao"
 
     id = db.Column(db.Integer, primary_key=True)

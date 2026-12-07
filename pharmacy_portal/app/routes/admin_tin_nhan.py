@@ -93,7 +93,7 @@ def xem(khach_id):
     khach = _khach_hoac_404(khach_id)
     TinNhanRieng.query.filter_by(khach_id=khach.id, tu="khach", da_doc_admin=False).update({"da_doc_admin": True})
     from app.models.models import ThongBao
-    ThongBao.query.filter_by(nguoi_nhan_id=current_user.id, khoa_gop=f"chat:{khach.id}", da_doc=False).update({"da_doc": True})
+    ThongBao.query.filter_by(khoa_gop=f"chat:{khach.id}", da_doc=False).update({"da_doc": True})
     db.session.commit()
     tin = CR.danh_sach_tin(khach)
     return render_template("admin/tin_nhan_chat.html", khach=khach, tin_nhan=_dict_tin(tin), loai_tin=CR.LOAI_TIN, che_sdt=che_sdt)
@@ -147,7 +147,7 @@ def chan(khach_id):
 def xoa(khach_id):
     khach = _khach_hoac_404(khach_id)
     _ghi("xoa", khach, "Xoá toàn bộ cuộc trò chuyện và tài khoản khách")
-    TB.dong_bo_da_doc_theo_khoa(f"chat:{khach.id}", current_user.id)
+    TB.dong_bo_da_doc_theo_khoa(f"chat:{khach.id}")
     TinNhanRieng.query.filter_by(khach_id=khach.id).delete()
     db.session.delete(khach)
     db.session.commit()

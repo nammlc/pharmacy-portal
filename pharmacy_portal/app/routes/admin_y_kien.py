@@ -33,7 +33,7 @@ def _ap_dung(yk, hanh_dong):
     """Áp dụng 1 thao tác lên ý kiến (chưa commit). Trả về bản ghi nhật ký cần ghi sau khi commit."""
     log = _nhat_ky(yk, "xoa" if hanh_dong == "xoa" else hanh_dong)
     if hanh_dong == "xoa":
-        TB.dong_bo_da_doc_theo_khoa(f"yk:{yk.id}", current_user.id)
+        TB.dong_bo_da_doc_theo_khoa(f"yk:{yk.id}")
         db.session.delete(yk)
         return log
     moi = HANH_DONG[hanh_dong]
@@ -41,7 +41,7 @@ def _ap_dung(yk, hanh_dong):
     if moi == "da_duyet":
         yk.nguoi_duyet_id, yk.ngay_duyet = current_user.id, datetime.utcnow()
     if moi != "cho_duyet":
-        TB.dong_bo_da_doc_theo_khoa(f"yk:{yk.id}", current_user.id)
+        TB.dong_bo_da_doc_theo_khoa(f"yk:{yk.id}")
     return log
 
 
@@ -132,7 +132,7 @@ def tra_loi(yk_id):
         return redirect(request.form.get("quay_lai") or url_for("admin_y_kien.danh_sach"))
     lan_dau = not (yk.tra_loi or "").strip()                 # lần đầu trả lời (sửa lại câu trả lời thì không báo thêm)
     yk.tra_loi, yk.nguoi_tra_loi_id, yk.ngay_tra_loi = nd, current_user.id, datetime.utcnow()
-    TB.dong_bo_da_doc_theo_khoa(f"yk:{yk.id}", current_user.id)
+    TB.dong_bo_da_doc_theo_khoa(f"yk:{yk.id}")
     logs = [_nhat_ky(yk, "tra_loi")]
     if yk.trang_thai != "da_duyet":
         logs.append(_ap_dung(yk, "duyet"))

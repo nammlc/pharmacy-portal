@@ -27,9 +27,9 @@ def tom_tat():
     """Số chưa đọc + vài thông báo gần nhất cho chuông. Hỏi định kỳ nên KHÔNG làm mới giờ hoạt động của phiên (xem phien_dang_nhap)."""
     if not current_user.is_authenticated:
         return _json({"ok": False, "loi": "chua_dang_nhap"}, 401)
-    muc = TB.gan_day(current_user.id)
+    muc = TB.gan_day()
     tl = TB.trang_thai_tra_loi(muc, gio_vn)                     # đã được trả lời chưa, bởi ai
-    return _json({"ok": True, "chua_doc": TB.dem_chua_doc(current_user.id),
+    return _json({"ok": True, "chua_doc": TB.dem_chua_doc(),
                   "muc": [TB.thanh_dict(t, gio_vn, tl.get(t.id)) for t in muc]})
 
 
@@ -37,15 +37,15 @@ def tom_tat():
 def doc_mot(tb_id):
     if not current_user.is_authenticated:
         return _json({"ok": False}, 401)
-    TB.danh_dau_da_doc(current_user.id, tb_id)
-    return _json({"ok": True, "chua_doc": TB.dem_chua_doc(current_user.id)})
+    TB.danh_dau_da_doc(tb_id)
+    return _json({"ok": True, "chua_doc": TB.dem_chua_doc()})
 
 
 @bp.post("/doc-tat-ca")
 def doc_tat_ca():
     if not current_user.is_authenticated:
         return _json({"ok": False}, 401)
-    TB.danh_dau_da_doc(current_user.id)
+    TB.danh_dau_da_doc()
     return _json({"ok": True, "chua_doc": 0})
 
 
@@ -62,15 +62,13 @@ def danh_sach():
         trang = max(1, int(request.args.get("trang", 1)))
     except ValueError:
         trang = 1
-    q = ThongBao.query.filter_by(nguoi_nhan_id=current_user.id)
-    if chi_chua_doc:
-        q = q.filter_by(da_doc=False)
+    q = TB.truy_van_chung(chua_doc=chi_chua_doc)
     tong = q.count()
     trang = min(trang, max(1, -(-tong // MOI_TRANG)))     # trang vượt quá thì lùi về trang cuối
     muc = q.order_by(ThongBao.ngay_tao.desc(), ThongBao.id.desc()).offset((trang - 1) * MOI_TRANG).limit(MOI_TRANG).all()
     return render_template("admin/thong_bao.html", muc=muc, tong=tong, trang=trang, moi_trang=MOI_TRANG, chi_chua_doc=chi_chua_doc,
                            tra_loi=TB.trang_thai_tra_loi(muc, gio_vn),
-                           chua_doc=TB.dem_chua_doc(current_user.id), kenh=KN.trang_thai_kenh(current_user))
+                           chua_doc=TB.dem_chua_doc(), kenh=KN.trang_thai_kenh(current_user))
 
 
 @bp_admin.post("/gui-thu")
@@ -84,14 +82,14 @@ def gui_thu():
 @bp_admin.get("/mo/<int:tb_id>")
 def mo(tb_id):
     """Bấm vào 1 thông báo: đánh dấu đã đọc rồi chuyển tới nơi cần xử lý (chỉ chuyển tới đường dẫn nội bộ)."""
-    tb = ThongBao.query.filter_by(id=tb_id, nguoi_nhan_id=current_user.id).first() or abort(404)
-    TB.danh_dau_da_doc(current_user.id, tb.id)
+    tb = db.session.get(ThongBao, tb_id) or abort(404)
+    TB.danh_dau_da_doc(tb.id)
     return redirect(duong_dan_noi_bo(tb.url) or url_for("admin_thong_bao.danh_sach"))
 
 
 @bp_admin.post("/doc-tat-ca")
 def doc_tat_ca_trang():
-    TB.danh_dau_da_doc(current_user.id)
+    TB.danh_dau_da_doc()
     return redirect(url_for("admin_thong_bao.danh_sach"))
 
 
@@ -104,7 +102,7 @@ def _so_lieu_admin():
                 "dem_y_kien_cho_duyet": YKien.query.filter_by(trang_thai="cho_duyet").count(),
                 "dem_tin_nhan_chua_doc": db.session.query(func.count(func.distinct(TinNhanRieng.khach_id)))
                                          .filter(TinNhanRieng.tu == "khach", TinNhanRieng.da_doc_admin.is_(False)).scalar() or 0,
-                "dem_thong_bao": TB.dem_chua_doc(current_user.id),
+                "dem_thong_bao": TB.dem_chua_doc(),
             }
     except Exception:                                                  # noqa: BLE001
         db.session.rollback()

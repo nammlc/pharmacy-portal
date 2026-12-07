@@ -1,6 +1,7 @@
-"""Thông báo cho admin (chuông ở thanh trên trang quản trị). Mỗi admin 1 dòng riêng, nên đọc / bỏ qua độc lập."""
+"""Thông báo dùng chung giữa các tài khoản quản trị và dược sĩ."""
 import random
 from datetime import datetime, timedelta
+from types import SimpleNamespace
 
 from sqlalchemy import func
 
@@ -11,50 +12,89 @@ TOI_DA_HIEN = 8
 
 
 def _admin_dang_hoat_dong():
-    return NguoiDung.query.filter(db.or_(NguoiDung.dang_hoat_dong.is_(True), NguoiDung.dang_hoat_dong.is_(None))).all()
+    return (NguoiDung.query.filter(db.or_(NguoiDung.dang_hoat_dong.is_(True), NguoiDung.dang_hoat_dong.is_(None)))
+            .order_by(NguoiDung.id.asc()).all())
 
 
 def tao_cho_admin(loai, tieu_de, noi_dung, url, khoa_gop=None):
-    """Tạo thông báo cho MỌI admin đang hoạt động. Cùng khoa_gop mà admin chưa đọc → gộp (tăng số lượng, đẩy lên đầu)
-    thay vì tạo thêm dòng, để 1 khách nhắn 10 tin không làm ngập chuông. Chạy trong transaction của nơi gọi (chưa commit)."""
+    """Tạo một thông báo dùng chung; sự kiện cùng khóa chưa đọc được gộp vào một dòng."""
     bay_gio = datetime.utcnow()
     if random.random() < 0.02:                                  # thỉnh thoảng dọn thông báo ĐÃ ĐỌC cũ hơn 90 ngày
         ThongBao.query.filter(ThongBao.da_doc.is_(True), ThongBao.ngay_tao < bay_gio - timedelta(days=90)).delete(synchronize_session=False)
-    for a in _admin_dang_hoat_dong():
-        cu = (ThongBao.query.filter_by(nguoi_nhan_id=a.id, khoa_gop=khoa_gop, da_doc=False).first() if khoa_gop else None)
-        if cu:
-            cu.so_luong = (cu.so_luong or 1) + 1
-            cu.tieu_de, cu.noi_dung, cu.url, cu.ngay_tao = tieu_de[:200], (noi_dung or "")[:300], url, bay_gio
+    tai_khoan_giu = _admin_dang_hoat_dong()
+    if not tai_khoan_giu:
+        return
+    cu = None
+    if khoa_gop:
+        cac_ban_ghi = ThongBao.query.filter_by(khoa_gop=khoa_gop).order_by(ThongBao.id.desc()).all()
+        if cac_ban_ghi and any(not t.da_doc for t in cac_ban_ghi):
+            cu = cac_ban_ghi[0]
+    if cu:
+        cu.so_luong = (cu.so_luong or 1) + 1
+        cu.tieu_de, cu.noi_dung, cu.url, cu.ngay_tao = tieu_de[:200], (noi_dung or "")[:300], url, bay_gio
+        cu.da_doc = False
+    else:
+        db.session.add(ThongBao(nguoi_nhan_id=tai_khoan_giu[0].id, loai=loai, tieu_de=tieu_de[:200],
+                                noi_dung=(noi_dung or "")[:300], url=url, khoa_gop=khoa_gop, ngay_tao=bay_gio))
+
+
+def truy_van_chung(chua_doc=False):
+    """Một dòng đại diện cho mỗi sự kiện; gộp bản sao cũ theo từng tài khoản."""
+    ids = db.session.query(func.max(ThongBao.id).label("id")).filter(ThongBao.khoa_gop.isnot(None))
+    ids = ids.group_by(ThongBao.khoa_gop)
+    if chua_doc:
+        from sqlalchemy import case
+        ids = ids.having(func.max(case((ThongBao.da_doc.is_(False), 1), else_=0)) == 1)
+        dieu_kien_le = db.and_(ThongBao.khoa_gop.is_(None), ThongBao.da_doc.is_(False))
+    else:
+        dieu_kien_le = ThongBao.khoa_gop.is_(None)
+    return ThongBao.query.filter(db.or_(dieu_kien_le, ThongBao.id.in_(ids.subquery())))
+
+
+def _trang_thai_doc_chung(muc):
+    khoa = {t.khoa_gop for t in muc if t.khoa_gop}
+    if not khoa:
+        return list(muc)
+    chua_doc = {k for (k,) in db.session.query(ThongBao.khoa_gop).filter(
+        ThongBao.khoa_gop.in_(khoa), ThongBao.da_doc.is_(False)).distinct().all()}
+    ket_qua = []
+    for t in muc:
+        if t.khoa_gop:
+            ban_ghi = {cot.key: getattr(t, cot.key) for cot in ThongBao.__mapper__.column_attrs}
+            ban_ghi["da_doc"] = t.khoa_gop not in chua_doc
+            ket_qua.append(SimpleNamespace(**ban_ghi))
         else:
-            db.session.add(ThongBao(nguoi_nhan_id=a.id, loai=loai, tieu_de=tieu_de[:200], noi_dung=(noi_dung or "")[:300],
-                                    url=url, khoa_gop=khoa_gop, ngay_tao=bay_gio))
+            ket_qua.append(t)
+    return ket_qua
 
 
-def dem_chua_doc(admin_id) -> int:
-    return db.session.query(func.count(ThongBao.id)).filter(ThongBao.nguoi_nhan_id == admin_id,
-                                                            ThongBao.da_doc.is_(False)).scalar() or 0
+def dem_chua_doc() -> int:
+    return truy_van_chung(chua_doc=True).count()
 
 
-def gan_day(admin_id, n=TOI_DA_HIEN):
-    return (ThongBao.query.filter_by(nguoi_nhan_id=admin_id).order_by(ThongBao.da_doc.asc(), ThongBao.ngay_tao.desc())
-            .limit(n).all())
+def gan_day(n=TOI_DA_HIEN):
+    muc = (truy_van_chung().order_by(ThongBao.da_doc.asc(), ThongBao.ngay_tao.desc(), ThongBao.id.desc())
+           .limit(n).all())
+    return _trang_thai_doc_chung(muc)
 
 
-def danh_dau_da_doc(admin_id, thong_bao_id=None):
-    """Đánh dấu 1 thông báo (hoặc tất cả nếu thong_bao_id=None) của admin này là đã đọc. Trả số dòng đã đổi."""
-    q = ThongBao.query.filter_by(nguoi_nhan_id=admin_id, da_doc=False)
+def danh_dau_da_doc(thong_bao_id=None):
+    """Đánh dấu một thông báo dùng chung hoặc toàn bộ thông báo là đã đọc."""
+    q = ThongBao.query.filter_by(da_doc=False)
     if thong_bao_id is not None:
-        q = q.filter_by(id=thong_bao_id)
+        tb = db.session.get(ThongBao, thong_bao_id)
+        if tb is None:
+            return 0
+        q = q.filter(ThongBao.khoa_gop == tb.khoa_gop) if tb.khoa_gop else q.filter_by(id=tb.id)
     n = q.update({"da_doc": True}, synchronize_session=False)
     db.session.commit()
     return n
 
 
-def dong_bo_da_doc_theo_khoa(khoa_gop, nguoi_nhan_id):
-    """Khi xử lý xong, chỉ đánh dấu thông báo của tài khoản đang thao tác là đã đọc."""
+def dong_bo_da_doc_theo_khoa(khoa_gop):
+    """Khi xử lý xong, đánh dấu thông báo dùng chung của sự kiện là đã đọc."""
     if khoa_gop:
-        ThongBao.query.filter_by(khoa_gop=khoa_gop, nguoi_nhan_id=nguoi_nhan_id,
-                                 da_doc=False).update({"da_doc": True}, synchronize_session=False)
+        ThongBao.query.filter_by(khoa_gop=khoa_gop, da_doc=False).update({"da_doc": True}, synchronize_session=False)
 
 
 def _ten_nguoi(admin_id, cache):
