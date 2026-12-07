@@ -3,76 +3,122 @@
 {% block page_eyebrow %}Tài khoản{% endblock %}
 {% block admin_content %}
 <div class="admin-page-head">
-  <div><h1>Quản lý tài khoản</h1><p>Chỉ quản trị viên được phép thay đổi tài khoản, quyền và OTP.</p></div>
+  <div><h1>Tài khoản</h1><p>{{ tong }} tài khoản</p></div>
 </div>
 
-<section class="panel" style="margin-bottom:24px;">
-  <h2 class="panel-title">Tạo tài khoản</h2>
-  <form method="post" action="{{ url_for('admin_nguoi_dung.them') }}">
+<details class="account-create panel">
+  <summary><span>Tạo tài khoản</span><span aria-hidden="true">＋</span></summary>
+  <form method="post" action="{{ url_for('admin_nguoi_dung.them') }}" class="account-proof-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <div class="account-form-grid">
-      <label>Mật khẩu quản trị xác nhận<input type="password" name="mat_khau_xac_nhan" required autocomplete="current-password"></label>
-      {% if current_user.totp_bat %}<label>Mã OTP quản trị<input name="ma_otp_xac_nhan" inputmode="numeric" maxlength="6" required autocomplete="one-time-code"></label>{% endif %}
-    </div>
+    <input type="hidden" name="page" value="{{ trang }}">
     <div class="account-form-grid">
       <label>Tên đăng nhập<input name="ten_dang_nhap" maxlength="100" required autocomplete="off"></label>
       <label>Họ tên<input name="ho_ten" maxlength="150" autocomplete="name"></label>
       <label>Email khôi phục<input type="email" name="email" maxlength="255" autocomplete="email"></label>
-      <label>Mật khẩu tạm (ít nhất 12 ký tự)<input type="password" name="mat_khau" minlength="12" required autocomplete="new-password"></label>
+      <label>Mật khẩu tạm<input type="password" name="mat_khau" minlength="12" required autocomplete="new-password"></label>
       <label>Vai trò<select name="vai_tro"><option value="duoc_si">Dược sĩ</option><option value="quan_tri">Quản trị viên</option></select></label>
     </div>
     <button class="btn btn-primary" type="submit">Tạo tài khoản</button>
   </form>
+</details>
+
+<section class="account-list-section">
+  <div class="account-list-head"><h2>Danh sách</h2><span>{% if tong %}{{ (trang - 1) * moi_trang + 1 }}–{{ [trang * moi_trang, tong]|min }} / {{ tong }}{% else %}0 tài khoản{% endif %}</span></div>
+  <div class="account-list">
+    {% for user in users %}
+    <details class="account-item">
+      <summary>
+        <span class="account-avatar" aria-hidden="true">{{ (user.ho_ten or user.ten_dang_nhap)[:1]|upper }}</span>
+        <span class="account-summary-name"><strong>{{ user.ho_ten or user.ten_dang_nhap }}</strong><small>{{ user.ten_dang_nhap }}</small></span>
+        <span class="account-badge">{{ 'Quản trị viên' if user.vai_tro == 'quan_tri' else 'Dược sĩ' }}</span>
+        <span class="account-state {{ 'is-active' if user.dang_hoat_dong else 'is-disabled' }}">{{ 'Đang hoạt động' if user.dang_hoat_dong else 'Đã khóa' }}</span>
+        <span class="account-chevron" aria-hidden="true">⌄</span>
+      </summary>
+      <div class="account-detail">
+        <form method="post" action="{{ url_for('admin_nguoi_dung.cap_nhat', user_id=user.id) }}" class="account-proof-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="page" value="{{ trang }}">
+          <div class="account-form-grid">
+            <label>Tên đăng nhập<input name="ten_dang_nhap" maxlength="100" value="{{ user.ten_dang_nhap }}" required></label>
+            <label>Họ tên<input name="ho_ten" maxlength="150" value="{{ user.ho_ten or '' }}"></label>
+            <label>Email khôi phục<input type="email" name="email" maxlength="255" value="{{ user.email or '' }}"><small>Bỏ trống để xóa email.</small></label>
+            <label>Vai trò<select name="vai_tro"><option value="duoc_si" {% if user.vai_tro == 'duoc_si' %}selected{% endif %}>Dược sĩ</option><option value="quan_tri" {% if user.vai_tro == 'quan_tri' %}selected{% endif %}>Quản trị viên</option></select></label>
+            <label>Trạng thái<select name="dang_hoat_dong"><option value="1" {% if user.dang_hoat_dong %}selected{% endif %}>Được phép đăng nhập</option><option value="0" {% if not user.dang_hoat_dong %}selected{% endif %}>Thu hồi quyền đăng nhập</option></select></label>
+          </div>
+          <div class="account-detail-actions">
+            <span class="account-otp-status">OTP: {{ 'Đã liên kết' if user.totp_bat else 'Chưa liên kết' }}</span>
+            <button class="btn btn-primary btn-sm" type="submit">Lưu thay đổi</button>
+          </div>
+        </form>
+        {% if user.totp_bat and user.id != current_user.id %}
+        <form method="post" action="{{ url_for('admin_nguoi_dung.go_otp', user_id=user.id) }}" class="account-proof-form account-otp-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="page" value="{{ trang }}">
+          <button class="btn btn-outline btn-sm" type="submit">Gỡ liên kết OTP</button>
+        </form>
+        {% endif %}
+      </div>
+    </details>
+    {% else %}
+    <div class="account-empty">Chưa có tài khoản nào.</div>
+    {% endfor %}
+  </div>
+
+  {% if so_trang > 1 %}
+  <nav class="account-pagination" aria-label="Phân trang tài khoản">
+    {% if trang > 1 %}<a class="btn btn-outline btn-sm" href="{{ url_for('admin_nguoi_dung.danh_sach', page=trang - 1) }}">← Trước</a>{% else %}<span></span>{% endif %}
+    <span>Trang {{ trang }} / {{ so_trang }}</span>
+    {% if trang < so_trang %}<a class="btn btn-outline btn-sm" href="{{ url_for('admin_nguoi_dung.danh_sach', page=trang + 1) }}">Sau →</a>{% else %}<span></span>{% endif %}
+  </nav>
+  {% endif %}
 </section>
 
-<section class="panel">
-  <h2 class="panel-title">Tài khoản hiện có ({{ users|length }})</h2>
-  <div class="adm-table-wrap">
-    <table class="adm-table">
-      <thead><tr><th>Tài khoản</th><th>Thông tin và quyền</th><th>OTP</th></tr></thead>
-      <tbody>
-      {% for user in users %}
-        <tr>
-          <td><strong>{{ user.ten_dang_nhap }}</strong><br><small>{{ 'Đang hoạt động' if user.dang_hoat_dong else 'Đã khóa' }}</small></td>
-          <td>
-            <form method="post" action="{{ url_for('admin_nguoi_dung.cap_nhat', user_id=user.id) }}">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <div class="account-form-grid">
-                <label>Mật khẩu quản trị xác nhận<input type="password" name="mat_khau_xac_nhan" required autocomplete="current-password"></label>
-                {% if current_user.totp_bat %}<label>Mã OTP quản trị<input name="ma_otp_xac_nhan" inputmode="numeric" maxlength="6" required autocomplete="one-time-code"></label>{% endif %}
-              </div>
-              <div class="account-form-grid">
-                <label>Tên đăng nhập<input name="ten_dang_nhap" maxlength="100" value="{{ user.ten_dang_nhap }}" required></label>
-                <label>Họ tên<input name="ho_ten" maxlength="150" value="{{ user.ho_ten or '' }}"></label>
-                <label>Email khôi phục<input type="email" name="email" maxlength="255" value="{{ user.email or '' }}"><small>Bỏ trống để xóa email.</small></label>
-                <label>Vai trò<select name="vai_tro">
-                  <option value="duoc_si" {% if user.vai_tro == 'duoc_si' %}selected{% endif %}>Dược sĩ</option>
-                  <option value="quan_tri" {% if user.vai_tro == 'quan_tri' %}selected{% endif %}>Quản trị viên</option>
-                </select></label>
-                <label>Trạng thái<select name="dang_hoat_dong"><option value="1" {% if user.dang_hoat_dong %}selected{% endif %}>Được phép đăng nhập</option><option value="0" {% if not user.dang_hoat_dong %}selected{% endif %}>Thu hồi quyền đăng nhập</option></select></label>
-              </div>
-              <button class="btn btn-primary btn-sm" type="submit">Lưu thay đổi</button>
-            </form>
-          </td>
-          <td>
-            {% if user.totp_bat %}
-              <span>Đã liên kết</span>
-              {% if user.id != current_user.id %}
-              <form method="post" action="{{ url_for('admin_nguoi_dung.go_otp', user_id=user.id) }}" onsubmit="return confirm('Gỡ liên kết OTP của tài khoản này?');">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <label>Mật khẩu quản trị xác nhận<input type="password" name="mat_khau_xac_nhan" required autocomplete="current-password"></label>
-                {% if current_user.totp_bat %}<label>Mã OTP quản trị<input name="ma_otp_xac_nhan" inputmode="numeric" maxlength="6" required autocomplete="one-time-code"></label>{% endif %}
-                <button class="btn btn-sm" type="submit">Gỡ OTP</button>
-              </form>
-              {% else %}<small>Không thể tự gỡ ở đây</small>{% endif %}
-            {% else %}<span>Chưa liên kết</span>{% endif %}
-          </td>
-        </tr>
-      {% else %}
-        <tr><td colspan="3">Chưa có tài khoản nào.</td></tr>
-      {% endfor %}
-      </tbody>
-    </table>
+<dialog class="account-proof-dialog" id="accountProofDialog" aria-labelledby="accountProofTitle">
+  <form method="dialog" class="account-proof-close"><button type="submit" aria-label="Đóng">×</button></form>
+  <h2 id="accountProofTitle">Xác nhận thay đổi</h2>
+  <p>Nhập mật khẩu{% if current_user.totp_bat %} và mã OTP{% endif %} của tài khoản admin đang đăng nhập.</p>
+  <label>Mật khẩu admin<input id="proofPassword" type="password" name="mat_khau_xac_nhan" autocomplete="current-password" required></label>
+  {% if current_user.totp_bat %}<label>Mã OTP admin<input id="proofOtp" type="text" name="ma_otp_xac_nhan" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required></label>{% endif %}
+  <div class="account-proof-actions">
+    <button class="btn btn-outline" type="button" id="proofCancel">Hủy</button>
+    <button class="btn btn-primary" type="button" id="proofContinue">Xác nhận</button>
   </div>
-</section>
+</dialog>
+<script>
+(function () {
+  var dialog = document.getElementById("accountProofDialog");
+  var password = document.getElementById("proofPassword");
+  var otp = document.getElementById("proofOtp");
+  var activeForm = null;
+  var allowSubmit = false;
+  document.querySelectorAll(".account-proof-form").forEach(function (form, index) {
+    form.id = "accountProofForm" + index;
+    form.addEventListener("submit", function (event) {
+      if (allowSubmit) { allowSubmit = false; return; }
+      event.preventDefault();
+      activeForm = form;
+      password.setAttribute("form", form.id);
+      if (otp) otp.setAttribute("form", form.id);
+      password.value = "";
+      if (otp) otp.value = "";
+      dialog.showModal();
+      password.focus();
+    });
+  });
+  document.getElementById("proofContinue").addEventListener("click", function () {
+    if (!activeForm || !activeForm.reportValidity()) return;
+    allowSubmit = true;
+    dialog.close();
+    activeForm.requestSubmit();
+  });
+  document.getElementById("proofCancel").addEventListener("click", function () { dialog.close(); });
+  dialog.addEventListener("close", function () {
+    if (activeForm && !allowSubmit) {
+      password.removeAttribute("form");
+      if (otp) otp.removeAttribute("form");
+      activeForm = null;
+    }
+  });
+})();
+</script>
 {% endblock %}

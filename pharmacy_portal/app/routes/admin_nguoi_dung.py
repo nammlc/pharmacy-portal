@@ -9,6 +9,7 @@ from app.utils import otp
 from app.utils.nhat_ky import ghi
 
 bp = Blueprint("admin_nguoi_dung", __name__, url_prefix="/admin/tai-khoan")
+TAI_KHOAN_MOI_TRANG = 10
 
 
 @bp.before_request
@@ -52,8 +53,19 @@ def _xac_nhan_admin_hien_tai():
 
 @bp.get("/")
 def danh_sach():
-    users = NguoiDung.query.order_by(NguoiDung.id.asc()).all()
-    return render_template("admin/nguoi_dung/danh_sach.html", users=users)
+    tong = NguoiDung.query.count()
+    so_trang = max(1, (tong + TAI_KHOAN_MOI_TRANG - 1) // TAI_KHOAN_MOI_TRANG)
+    try:
+        trang = max(1, int(request.args.get("page", 1)))
+    except (TypeError, ValueError):
+        trang = 1
+    trang = min(trang, so_trang)
+    users = (NguoiDung.query.order_by(NguoiDung.id.asc())
+             .offset((trang - 1) * TAI_KHOAN_MOI_TRANG)
+             .limit(TAI_KHOAN_MOI_TRANG).all())
+    return render_template("admin/nguoi_dung/danh_sach.html", users=users,
+                           tong=tong, trang=trang, so_trang=so_trang,
+                           moi_trang=TAI_KHOAN_MOI_TRANG)
 
 
 @bp.post("/them")
@@ -85,7 +97,7 @@ def them():
         except IntegrityError:
             db.session.rollback()
             flash("Tên đăng nhập hoặc email này đã được sử dụng.", "error")
-    return redirect(url_for("admin_nguoi_dung.danh_sach"))
+    return redirect(url_for("admin_nguoi_dung.danh_sach", page=request.form.get("page", 1, type=int) or 1))
 
 
 @bp.post("/<int:user_id>/cap-nhat")
@@ -138,7 +150,7 @@ def cap_nhat(user_id):
         except IntegrityError:
             db.session.rollback()
             flash("Tên đăng nhập hoặc email này đã được tài khoản khác sử dụng.", "error")
-    return redirect(url_for("admin_nguoi_dung.danh_sach"))
+    return redirect(url_for("admin_nguoi_dung.danh_sach", page=request.form.get("page", 1, type=int) or 1))
 
 
 @bp.post("/<int:user_id>/go-otp")
@@ -162,4 +174,4 @@ def go_otp(user_id):
             if current_app.config["ADMIN_2FA_BAT_BUOC"]:
                 thong_bao += " Tài khoản này sẽ cần thiết lập OTP lại khi đăng nhập."
             flash(thong_bao, "success")
-    return redirect(url_for("admin_nguoi_dung.danh_sach"))
+    return redirect(url_for("admin_nguoi_dung.danh_sach", page=request.form.get("page", 1, type=int) or 1))
