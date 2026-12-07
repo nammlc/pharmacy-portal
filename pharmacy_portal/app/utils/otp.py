@@ -52,9 +52,8 @@ def _fernet():
     if khoa:
         try:
             return Fernet(khoa.encode())
-        except Exception:      # khoá tuỳ ý (không phải Fernet key) -> băm thành khoá hợp lệ
-            pass
-        goc = khoa
+        except Exception as exc:
+            raise RuntimeError("OTP_ENC_KEY không hợp lệ; cần khóa Fernet base64 URL-safe 32 byte.") from exc
     else:
         goc = current_app.config["SECRET_KEY"]
     return Fernet(base64.urlsafe_b64encode(hashlib.sha256(("otp-enc|" + goc).encode()).digest()))
@@ -191,6 +190,7 @@ def tat_otp(nguoi_dung):
     nguoi_dung.totp_buoc_cuoi = None
     nguoi_dung.totp_ma_du_phong = None
     nguoi_dung.totp_ngay_bat = None
+    nguoi_dung.security_version = (nguoi_dung.security_version or 0) + 1
     db.session.commit()
 
 
@@ -318,6 +318,7 @@ def dang_ky(app):
 # ------------------------------------------------------------ Tự thêm cột vào bảng nguoi_dung khi khởi động
 # (tên cột, kiểu PostgreSQL, kiểu SQLite, kiểu MySQL). Chạy lại nhiều lần không sao (chỉ thêm cột còn thiếu).
 CAC_COT_OTP = [
+    ("security_version", "INTEGER NOT NULL DEFAULT 0", "INTEGER NOT NULL DEFAULT 0", "INTEGER NOT NULL DEFAULT 0"),
     ("totp_secret",      "TEXT",    "TEXT",    "TEXT"),
     ("totp_bat",         "BOOLEAN NOT NULL DEFAULT FALSE", "BOOLEAN NOT NULL DEFAULT 0", "BOOLEAN NOT NULL DEFAULT 0"),
     ("totp_buoc_cuoi",   "BIGINT",  "BIGINT",  "BIGINT"),
@@ -345,7 +346,17 @@ def khoi_tao(app):
             except Exception as e:          # nhiều worker khởi động cùng lúc -> worker kia đã thêm rồi
                 db.session.rollback()
                 app.logger.warning(f"Thêm cột nguoi_dung.{ten} lỗi (có thể đã tồn tại): {e}")
+        if "security_version" not in {c["name"] for c in inspect(db.engine).get_columns("nguoi_dung")}:
+            raise RuntimeError("Thiếu nguoi_dung.security_version; cần quyền ALTER TABLE hoặc chạy SQL migration.")
     except Exception as e:
         db.session.rollback()
         app.logger.error(f"Không kiểm tra/thêm được cột OTP cho bảng nguoi_dung: {e}. "
                          f"Hãy chạy them_cot_otp_nguoi_dung.sql thủ công.")
+        try:
+            bang_co = inspect(db.engine).has_table("nguoi_dung")
+            co_security_version = ("security_version" in
+                                   {c["name"] for c in inspect(db.engine).get_columns("nguoi_dung")}) if bang_co else True
+        except Exception:
+            co_security_version = False
+        if not co_security_version:
+            raise RuntimeError("Không thể khởi động an toàn khi chưa có nguoi_dung.security_version; chạy SQL migration.") from e

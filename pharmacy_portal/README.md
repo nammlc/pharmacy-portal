@@ -175,9 +175,10 @@ Mỗi tài khoản có secret OTP riêng (không dùng chung). Thay cho "cổng 
 - **Đổi điện thoại / tạo lại mã dự phòng / tắt OTP:** menu **🔐 Bảo mật 2 lớp** (cần nhập lại mật khẩu + mã OTP hiện tại). Không tắt được khi `ADMIN_2FA_BAT_BUOC=1`.
 - **Bảo mật:** secret OTP lưu **mã hoá** (Fernet) trong cột `nguoi_dung.totp_secret`; khoá lấy từ `OTP_ENC_KEY` (hoặc dẫn xuất từ `SECRET_KEY` nếu để trống — khi đó **không được đổi `SECRET_KEY`**, nếu đổi thì mọi người phải thiết lập lại OTP).
   Mỗi mã chỉ dùng được 1 lần (chống phát lại), chấp nhận lệch ±30 giây. Sai OTP 5 lần/tài khoản (hoặc 20 lần/IP) → khoá 15 phút. Trang đăng nhập cũng khoá tạm khi sai mật khẩu 8 lần/tên đăng nhập hoặc 30 lần/IP.
-- **Cột DB mới:** `totp_secret`, `totp_bat`, `totp_buoc_cuoi`, `totp_ma_du_phong`, `totp_ngay_bat` (bảng `nguoi_dung`). Ứng dụng **tự thêm** khi khởi động; nếu DB user không có quyền ALTER thì chạy `them_cot_otp_nguoi_dung.sql`.
+- **Cột DB mới:** `totp_secret`, `totp_bat`, `totp_buoc_cuoi`, `totp_ma_du_phong`, `totp_ngay_bat`, `security_version` (bảng `nguoi_dung`). Ứng dụng **tự thêm** khi khởi động; nếu DB user không có quyền ALTER thì chạy `them_cot_otp_nguoi_dung.sql`.
 - **Biến môi trường:** `ADMIN_2FA_BAT_BUOC`, `OTP_ISSUER`, `OTP_ENC_KEY`, `OTP_CHO_PHUT`, `OTP_MAX_SAI`, `OTP_MAX_SAI_IP`, `OTP_KHOA_PHUT`, `DANG_NHAP_MAX_SAI`, `DANG_NHAP_MAX_SAI_IP` (xem `config.py`).
 - **Chạy sau proxy (Coolify/Traefik):** đặt `TRUSTED_PROXIES=1` (mặc định). Máy chủ cloud phải **đồng bộ giờ** (NTP/`chrony`) vì OTP phụ thuộc đồng hồ.
+- **Coolify:** luôn đặt `SECRET_KEY` là chuỗi ngẫu nhiên tối thiểu 32 ký tự. `OTP_ENC_KEY` phải là khóa Fernet hợp lệ và giữ ổn định; nếu hiện đang để trống thì OTP dùng khóa dẫn xuất từ `SECRET_KEY`, đừng tự thêm khóa mới trước khi có kế hoạch mã hóa lại/reset OTP cho các tài khoản hiện hữu. `COOKIE_SECURE=0` không thể tắt cookie Secure ở production. `TRUSTED_PROXIES=1` cho Coolify/Traefik tiêu chuẩn; chỉ thay đổi nếu topology proxy thực tế khác.
 - Mọi sự kiện (đăng nhập, OTP sai, bật/đổi OTP) được ghi trong **Nhật ký truy cập**.
 
 

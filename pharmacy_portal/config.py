@@ -23,7 +23,7 @@ class Config:
     WTF_CSRF_TIME_LIMIT = None
 
     # --- Cookie phiên đăng nhập admin ---
-    # Secure: chỉ gửi qua HTTPS (tự tắt khi chạy dev / test; đặt COOKIE_SECURE=0 nếu cần tắt thủ công).
+    # Secure: production luôn bật; môi trường dev/test chỉ bật khi COOKIE_SECURE=1.
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
     REMEMBER_COOKIE_HTTPONLY = True

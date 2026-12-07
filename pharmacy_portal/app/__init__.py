@@ -23,10 +23,12 @@ def create_app(config_class=Config):
             "Thiếu biến môi trường SECRET_KEY. Đặt một chuỗi ngẫu nhiên dài (>= 32 ký tự) trong cấu hình deploy "
             "(Coolify > Environment Variables), ví dụ tạo bằng: python -c \"import secrets; print(secrets.token_urlsafe(48))\". "
             "Chạy trên máy cá nhân thì đặt APP_ENV=development.")
+    if not (dev or app.testing) and len(str(app.config.get("SECRET_KEY", ""))) < 32:
+        raise RuntimeError("SECRET_KEY production phải có ít nhất 32 ký tự ngẫu nhiên.")
 
-    # Cookie phiên chỉ đi qua HTTPS (trừ khi dev/test, hoặc đặt COOKIE_SECURE=0)
+    # Cookie phiên luôn Secure ở production; chỉ cho tuỳ chọn HTTP trong môi trường dev/test.
     cookie_secure = os.environ.get("COOKIE_SECURE", "").strip()
-    bat_secure = (cookie_secure != "0") if cookie_secure else not (dev or app.testing)
+    bat_secure = (cookie_secure == "1") if (dev or app.testing) else True
     app.config["SESSION_COOKIE_SECURE"] = bat_secure
     app.config["REMEMBER_COOKIE_SECURE"] = bat_secure
 
@@ -35,6 +37,8 @@ def create_app(config_class=Config):
     # ProxyFix lấy IP từ cuối chuỗi X-Forwarded-For (phần proxy của mình thêm vào), nên khách không giả được
     # bằng cách tự gửi header. lay_ip() (app/utils/nhat_ky.py) chỉ đọc request.remote_addr sau bước này.
     so_proxy = int(os.environ.get("TRUSTED_PROXIES", "1"))
+    if so_proxy < 0 or so_proxy > 2:
+        raise RuntimeError("TRUSTED_PROXIES phải từ 0 đến 2; Coolify/Traefik thường dùng 1.")
     if so_proxy > 0:
         from werkzeug.middleware.proxy_fix import ProxyFix
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=so_proxy, x_proto=so_proxy)
@@ -110,16 +114,16 @@ def create_app(config_class=Config):
 
     @login_manager.user_loader
     def load_user(user_id):
-        """Phiên hợp lệ khi id VÀ dấu vân tay mật khẩu trong cookie còn khớp với database.
-        Phiên kiểu cũ (chỉ có id, không có dấu vân tay) cũng bị loại → đăng nhập lại 1 lần sau khi nâng cấp."""
+        """Chỉ nạp phiên nếu dấu vân tay mật khẩu và security_version còn khớp database."""
         import hmac
-        ma, _, dau = str(user_id).partition(":")
+        phan = str(user_id).split(":")
         try:
-            nguoi_dung = db.session.get(NguoiDung, int(ma))
+            nguoi_dung = db.session.get(NguoiDung, int(phan[0]))
         except ValueError:
             return None
-        if (nguoi_dung is None or not nguoi_dung.dang_hoat_dong or not dau
-                or not hmac.compare_digest(dau, nguoi_dung.dau_van_tay_mat_khau())):
+        if (nguoi_dung is None or not nguoi_dung.dang_hoat_dong or len(phan) != 3
+                or not hmac.compare_digest(phan[1], nguoi_dung.dau_van_tay_mat_khau())
+                or not hmac.compare_digest(phan[2], str(nguoi_dung.security_version or 0))):
             return None
         return nguoi_dung
 

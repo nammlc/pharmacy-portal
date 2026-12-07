@@ -31,6 +31,25 @@ def _email_hop_le(email):
         return False
 
 
+def _xac_nhan_admin_hien_tai():
+    """Require fresh proof before changing accounts, roles, login state, or OTP."""
+    ma = otp.khoa_tai_khoan_otp(current_user.id)
+    if otp.da_vuot(ma, current_app.config["OTP_MAX_SAI"]):
+        return False
+    password_ok = current_user.check_password(request.form.get("mat_khau_xac_nhan") or "")
+    otp_code = (request.form.get("ma_otp_xac_nhan") or "").strip()
+    otp_ok = otp.kiem_tra_ma(current_user, otp_code) if current_user.totp_bat and password_ok else False
+    if (not password_ok
+            or (current_app.config["ADMIN_2FA_BAT_BUOC"] and not current_user.totp_bat)
+            or (current_user.totp_bat and not otp_ok)):
+        otp.ghi_sai(ma)
+        ghi("otp_sai", nguoi_dung_id=current_user.id, ten_nguoi_dung=current_user.ten_dang_nhap,
+            mo_ta="Xác nhận lại thất bại khi quản lý tài khoản", ma_trang_thai=403)
+        return False
+    otp.xoa_sai(ma)
+    return True
+
+
 @bp.get("/")
 def danh_sach():
     users = NguoiDung.query.order_by(NguoiDung.id.asc()).all()
@@ -50,6 +69,8 @@ def them():
         flash("Mật khẩu tài khoản mới cần ít nhất 12 ký tự.", "error")
     elif role not in {"quan_tri", "duoc_si"} or not _email_hop_le(email):
         flash("Vai trò hoặc email không hợp lệ.", "error")
+    elif not _xac_nhan_admin_hien_tai():
+        flash("Xác nhận thất bại. Kiểm tra mật khẩu và mã OTP hiện tại (nếu đã bật).", "error")
     else:
         user = NguoiDung(ten_dang_nhap=username, ho_ten=full_name or None, email=email,
                          vai_tro=role, dang_hoat_dong=True)
@@ -83,17 +104,35 @@ def cap_nhat(user_id):
         flash("Vai trò hoặc email không hợp lệ.", "error")
     elif user.id == current_user.id and (role != "quan_tri" or not active):
         flash("Không thể tự gỡ quyền quản trị hoặc khóa tài khoản đang sử dụng.", "error")
+    elif user.vai_tro == "quan_tri" and user.dang_hoat_dong and (role != "quan_tri" or not active) and NguoiDung.query.filter_by(vai_tro="quan_tri", dang_hoat_dong=True).count() <= 1:
+        flash("Không thể hạ quyền hoặc khóa quản trị viên hoạt động cuối cùng.", "error")
+    elif not _xac_nhan_admin_hien_tai():
+        flash("Xác nhận thất bại. Kiểm tra mật khẩu và mã OTP hiện tại (nếu đã bật).", "error")
     else:
+        thay_doi = []
+        if user.ten_dang_nhap != username:
+            thay_doi.append("tên đăng nhập")
+        if user.ho_ten != (full_name or None):
+            thay_doi.append("họ tên")
+        if user.email != email:
+            thay_doi.append("email khôi phục")
+        if user.vai_tro != role:
+            thay_doi.append(f"vai trò {user.vai_tro}→{role}")
+        if user.dang_hoat_dong != active:
+            thay_doi.append(f"trạng thái đăng nhập→{'hoạt động' if active else 'bị khóa'}")
+        quyen_thay_doi = user.vai_tro != role or user.dang_hoat_dong != active
         user.ten_dang_nhap = username
         user.ho_ten = full_name or None
         user.email = email  # để trống email sẽ xóa email khôi phục
         user.vai_tro = role
         user.dang_hoat_dong = active
+        if quyen_thay_doi:
+            user.security_version = (user.security_version or 0) + 1
         try:
             db.session.commit()
             ghi("tai_khoan", nguoi_dung_id=current_user.id,
                 ten_nguoi_dung=current_user.ten_dang_nhap,
-                mo_ta=f"Cập nhật tài khoản {username}: vai trò={role}, hoạt động={active}",
+                mo_ta=f"Cập nhật tài khoản {username}: " + (", ".join(thay_doi) or "không đổi thông tin"),
                 ma_trang_thai=200)
             flash(f"Đã cập nhật tài khoản {username}.", "success")
         except IntegrityError:
@@ -112,12 +151,15 @@ def go_otp(user_id):
     elif not user.totp_bat:
         flash("Tài khoản này chưa liên kết OTP.", "warning")
     else:
-        otp.tat_otp(user)
-        ghi("doi_otp", nguoi_dung_id=current_user.id,
-            ten_nguoi_dung=current_user.ten_dang_nhap,
-            mo_ta=f"Gỡ liên kết OTP của tài khoản {user.ten_dang_nhap}", ma_trang_thai=200)
-        thong_bao = f"Đã gỡ liên kết OTP của {user.ten_dang_nhap}."
-        if current_app.config["ADMIN_2FA_BAT_BUOC"]:
-            thong_bao += " Tài khoản này sẽ cần thiết lập OTP lại khi đăng nhập."
-        flash(thong_bao, "success")
+        if not _xac_nhan_admin_hien_tai():
+            flash("Xác nhận thất bại. Kiểm tra mật khẩu và mã OTP hiện tại (nếu đã bật).", "error")
+        else:
+            otp.tat_otp(user)
+            ghi("doi_otp", nguoi_dung_id=current_user.id,
+                ten_nguoi_dung=current_user.ten_dang_nhap,
+                mo_ta=f"Gỡ liên kết OTP của tài khoản {user.ten_dang_nhap}", ma_trang_thai=200)
+            thong_bao = f"Đã gỡ liên kết OTP của {user.ten_dang_nhap}."
+            if current_app.config["ADMIN_2FA_BAT_BUOC"]:
+                thong_bao += " Tài khoản này sẽ cần thiết lập OTP lại khi đăng nhập."
+            flash(thong_bao, "success")
     return redirect(url_for("admin_nguoi_dung.danh_sach"))

@@ -8,13 +8,15 @@ ALTER TABLE nguoi_dung ADD COLUMN IF NOT EXISTS totp_bat BOOLEAN NOT NULL DEFAUL
 ALTER TABLE nguoi_dung ADD COLUMN IF NOT EXISTS totp_buoc_cuoi BIGINT;
 ALTER TABLE nguoi_dung ADD COLUMN IF NOT EXISTS totp_ma_du_phong TEXT;
 ALTER TABLE nguoi_dung ADD COLUMN IF NOT EXISTS totp_ngay_bat TIMESTAMP;
+ALTER TABLE nguoi_dung ADD COLUMN IF NOT EXISTS security_version INTEGER NOT NULL DEFAULT 0;
 
 -- ===== MySQL / MariaDB (bỏ comment, và xoá khối PostgreSQL ở trên) =====
 -- ALTER TABLE nguoi_dung ADD COLUMN totp_secret TEXT,
 --   ADD COLUMN totp_bat BOOLEAN NOT NULL DEFAULT 0,
 --   ADD COLUMN totp_buoc_cuoi BIGINT NULL,
 --   ADD COLUMN totp_ma_du_phong TEXT,
---   ADD COLUMN totp_ngay_bat DATETIME NULL;
+--   ADD COLUMN totp_ngay_bat DATETIME NULL,
+--   ADD COLUMN security_version INTEGER NOT NULL DEFAULT 0;
 
 -- ===== SQLite: mỗi lệnh chạy riêng =====
 -- ALTER TABLE nguoi_dung ADD COLUMN totp_secret TEXT;
@@ -22,3 +24,4 @@ ALTER TABLE nguoi_dung ADD COLUMN IF NOT EXISTS totp_ngay_bat TIMESTAMP;
 -- ALTER TABLE nguoi_dung ADD COLUMN totp_buoc_cuoi BIGINT;
 -- ALTER TABLE nguoi_dung ADD COLUMN totp_ma_du_phong TEXT;
 -- ALTER TABLE nguoi_dung ADD COLUMN totp_ngay_bat DATETIME;
+-- ALTER TABLE nguoi_dung ADD COLUMN security_version INTEGER NOT NULL DEFAULT 0;

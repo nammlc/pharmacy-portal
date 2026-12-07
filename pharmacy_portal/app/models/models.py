@@ -19,6 +19,7 @@ class NguoiDung(UserMixin, db.Model):
     vai_tro = db.Column(db.String(50), default="duoc_si")   # duoc_si, quan_tri...
     dang_hoat_dong = db.Column(db.Boolean, default=True)
     ngay_tao = db.Column(db.DateTime, default=datetime.utcnow)
+    security_version = db.Column(db.Integer, nullable=False, default=0, server_default="0")
 
     # --- Xác thực 2 lớp (OTP Google Authenticator / TOTP) ---
     # Secret lưu dạng MÃ HOÁ (Fernet), xem app/utils/otp.py. Sửa cột ở đây thì cũng sửa
@@ -37,10 +38,9 @@ class NguoiDung(UserMixin, db.Model):
         return hashlib.sha256((self.mat_khau_hash or "").encode()).hexdigest()[:16]
 
     def get_id(self):
-        """Giá trị Flask-Login lưu trong cookie phiên: "<id>:<dấu vân tay mật khẩu>".
-        Khi mật khẩu đổi (đổi thường / đặt lại qua email) mọi phiên cũ có dấu vân tay cũ sẽ không còn khớp
-        → bị đăng xuất ở request kế tiếp (xem load_user trong app/__init__.py). Không cần thêm cột nào vào database."""
-        return f"{self.id}:{self.dau_van_tay_mat_khau()}"
+        """Giá trị Flask-Login lưu trong cookie phiên, gắn dấu vân tay mật khẩu và security_version.
+        Đổi mật khẩu hoặc tăng security_version sẽ thu hồi các phiên cũ ở request kế tiếp."""
+        return f"{self.id}:{self.dau_van_tay_mat_khau()}:{self.security_version or 0}"
 
     def check_password(self, mat_khau):
         return check_password_hash(self.mat_khau_hash, mat_khau)
