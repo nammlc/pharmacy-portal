@@ -110,10 +110,18 @@ def cap_nhat(user_id):
     email = (request.form.get("email") or "").strip().lower() or None
     role = request.form.get("vai_tro")
     active = request.form.get("dang_hoat_dong") == "1"
+    mat_khau_moi = request.form.get("mat_khau_moi") or ""
+    xac_nhan_mat_khau = request.form.get("xac_nhan_mat_khau_moi") or ""
     if not username or len(username) > 100 or len(full_name) > 150:
         flash("Tên đăng nhập hoặc họ tên không hợp lệ.", "error")
     elif role not in {"quan_tri", "duoc_si"} or not _email_hop_le(email):
         flash("Vai trò hoặc email không hợp lệ.", "error")
+    elif bool(mat_khau_moi) != bool(xac_nhan_mat_khau):
+        flash("Nhập mật khẩu mới và xác nhận để đổi mật khẩu.", "error")
+    elif mat_khau_moi and len(mat_khau_moi) < 12:
+        flash("Mật khẩu mới cần ít nhất 12 ký tự.", "error")
+    elif mat_khau_moi and mat_khau_moi != xac_nhan_mat_khau:
+        flash("Mật khẩu nhập lại không khớp.", "error")
     elif user.id == current_user.id and (role != "quan_tri" or not active):
         flash("Không thể tự gỡ quyền quản trị hoặc khóa tài khoản đang sử dụng.", "error")
     elif user.vai_tro == "quan_tri" and user.dang_hoat_dong and (role != "quan_tri" or not active) and NguoiDung.query.filter_by(vai_tro="quan_tri", dang_hoat_dong=True).count() <= 1:
@@ -132,12 +140,16 @@ def cap_nhat(user_id):
             thay_doi.append(f"vai trò {user.vai_tro}→{role}")
         if user.dang_hoat_dong != active:
             thay_doi.append(f"trạng thái đăng nhập→{'hoạt động' if active else 'bị khóa'}")
-        quyen_thay_doi = user.vai_tro != role or user.dang_hoat_dong != active
+        if mat_khau_moi:
+            thay_doi.append("mật khẩu")
+        quyen_thay_doi = user.vai_tro != role or user.dang_hoat_dong != active or bool(mat_khau_moi)
         user.ten_dang_nhap = username
         user.ho_ten = full_name or None
         user.email = email  # để trống email sẽ xóa email khôi phục
         user.vai_tro = role
         user.dang_hoat_dong = active
+        if mat_khau_moi:
+            user.set_password(mat_khau_moi)
         if quyen_thay_doi:
             user.security_version = (user.security_version or 0) + 1
         try:

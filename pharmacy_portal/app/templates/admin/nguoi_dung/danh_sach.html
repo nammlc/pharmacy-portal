@@ -32,7 +32,7 @@
         <span class="account-summary-name"><strong>{{ user.ho_ten or user.ten_dang_nhap }}</strong><small>{{ user.ten_dang_nhap }}</small></span>
         <span class="account-badge">{{ 'Quản trị viên' if user.vai_tro == 'quan_tri' else 'Dược sĩ' }}</span>
         <span class="account-state {{ 'is-active' if user.dang_hoat_dong else 'is-disabled' }}">{{ 'Đang hoạt động' if user.dang_hoat_dong else 'Đã khóa' }}</span>
-        <span class="account-chevron" aria-hidden="true">⌄</span>
+        <span class="account-chevron" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="m5 7.5 5 5 5-5" /></svg></span>
       </summary>
       <div class="account-detail">
         <form method="post" action="{{ url_for('admin_nguoi_dung.cap_nhat', user_id=user.id) }}" class="account-proof-form">
@@ -42,6 +42,8 @@
             <label>Tên đăng nhập<input name="ten_dang_nhap" maxlength="100" value="{{ user.ten_dang_nhap }}" required></label>
             <label>Họ tên<input name="ho_ten" maxlength="150" value="{{ user.ho_ten or '' }}"></label>
             <label>Email khôi phục<input type="email" name="email" maxlength="255" value="{{ user.email or '' }}"><small>Bỏ trống để xóa email.</small></label>
+            <label>Mật khẩu mới<input type="password" name="mat_khau_moi" minlength="12" autocomplete="new-password"><small>Để trống nếu không đổi.</small></label>
+            <label>Nhập lại mật khẩu mới<input type="password" name="xac_nhan_mat_khau_moi" minlength="12" autocomplete="new-password"></label>
             <label>Vai trò<select name="vai_tro"><option value="duoc_si" {% if user.vai_tro == 'duoc_si' %}selected{% endif %}>Dược sĩ</option><option value="quan_tri" {% if user.vai_tro == 'quan_tri' %}selected{% endif %}>Quản trị viên</option></select></label>
             <label>Trạng thái<select name="dang_hoat_dong"><option value="1" {% if user.dang_hoat_dong %}selected{% endif %}>Được phép đăng nhập</option><option value="0" {% if not user.dang_hoat_dong %}selected{% endif %}>Thu hồi quyền đăng nhập</option></select></label>
           </div>
@@ -94,6 +96,12 @@
   document.querySelectorAll(".account-proof-form").forEach(function (form, index) {
     form.id = "accountProofForm" + index;
     form.addEventListener("submit", function (event) {
+      var newPassword = form.querySelector('[name="mat_khau_moi"]');
+      var confirmPassword = form.querySelector('[name="xac_nhan_mat_khau_moi"]');
+      if (newPassword && confirmPassword) {
+        confirmPassword.setCustomValidity(newPassword.value === confirmPassword.value ? "" : "Mật khẩu nhập lại không khớp.");
+        if (!confirmPassword.reportValidity()) { event.preventDefault(); return; }
+      }
       if (allowSubmit) { allowSubmit = false; return; }
       event.preventDefault();
       activeForm = form;
