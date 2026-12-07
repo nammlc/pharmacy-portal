@@ -84,7 +84,7 @@
       <a href="{{ url_for('admin_nhap_hang_loat.trang_chinh') }}">{{ ic('download', 16) }}<span>Nhập hàng loạt</span>{{ ic('chevron', 14) }}</a>
       <a href="{{ url_for('admin_nhom_thuoc.them') }}">{{ ic('folder', 16) }}<span>Thêm nhóm thuốc</span>{{ ic('chevron', 14) }}</a>
       <a href="{{ url_for('admin_hoat_chat.them') }}">{{ ic('molecule', 16) }}<span>Thêm hoạt chất</span>{{ ic('chevron', 14) }}</a>
-      <a href="{{ url_for('admin_vct.chinh_sua') }}">{{ ic('pencil', 16) }}<span>Sửa trang Về chúng tôi</span>{{ ic('chevron', 14) }}</a>
+      {% if current_user.vai_tro == 'quan_tri' %}<a href="{{ url_for('admin_vct.chinh_sua') }}">{{ ic('pencil', 16) }}<span>Sửa trang Về chúng tôi</span>{{ ic('chevron', 14) }}</a>{% endif %}
       <a href="{{ url_for('main.trang_chu') }}" target="_blank" rel="noopener">{{ ic('external', 16) }}<span>Xem trang công khai</span>{{ ic('chevron', 14) }}</a>
     </div>
   </section>

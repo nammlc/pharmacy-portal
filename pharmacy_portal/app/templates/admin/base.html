@@ -56,11 +56,11 @@
     <a href="{{ url_for('admin_tin_nhan.danh_sach') }}" class="{{ 'active' if request.blueprint == 'admin_tin_nhan' }}">{{ ic('mail', 18) }}Tin nhắn riêng{% if dem_tin_nhan_chua_doc %}<span class="nav-badge" title="Khách đang chờ trả lời">{{ dem_tin_nhan_chua_doc }}</span>{% endif %}</a>
     <a href="{{ url_for('admin_thong_bao.danh_sach') }}" class="{{ 'active' if request.blueprint == 'admin_thong_bao' }}">{{ ic('bell', 18) }}Thông báo{% if dem_thong_bao %}<span class="nav-badge" data-tb-nav>{{ dem_thong_bao }}</span>{% endif %}</a>
 
+    {% if current_user.vai_tro == 'quan_tri' %}
     <div class="section-label">Khác</div>
     <a href="{{ url_for('admin_hero.chinh_sua') }}" class="{{ 'active' if request.blueprint == 'admin_hero' }}">{{ ic('image', 18) }}Ảnh trang chủ</a>
     <a href="{{ url_for('admin_vct.chinh_sua') }}" class="{{ 'active' if request.blueprint == 'admin_vct' }}">{{ ic('pencil', 18) }}Về chúng tôi</a>
     <a href="{{ url_for('admin_thung_rac.danh_sach') }}" class="{{ 'active' if request.blueprint == 'admin_thung_rac' }}">{{ ic('trash', 18) }}Thùng rác</a>
-    {% if current_user.vai_tro == 'quan_tri' %}
     <a href="{{ url_for('admin_nhat_ky.danh_sach') }}" class="{{ 'active' if request.blueprint == 'admin_nhat_ky' }}">{{ ic('shield', 18) }}Nhật ký truy cập</a>
     <a href="{{ url_for('admin_nguoi_dung.danh_sach') }}" class="{{ 'active' if request.blueprint == 'admin_nguoi_dung' }}">{{ ic('user', 18) }}Quản lý tài khoản</a>
     {% endif %}
@@ -90,7 +90,7 @@
             <span class="user-avatar user-avatar-lg">{{ (current_user.ho_ten or current_user.ten_dang_nhap)[:1] | upper }}</span>
             <div>
               <strong>{{ current_user.ho_ten or current_user.ten_dang_nhap }}</strong>
-              <small>{{ current_user.vai_tro or "Quản trị viên" }}</small>
+              <small>{{ 'Quản trị viên' if current_user.vai_tro == 'quan_tri' else 'Dược sĩ' }}</small>
             </div>
           </div>
           <a href="{{ url_for('admin_auth.cap_nhat_email') }}">Email khôi phục</a>

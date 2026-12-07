@@ -236,6 +236,30 @@ def create_app(config_class=Config):
     app.register_blueprint(online_bp)
     csrf.exempt(online_bp)
 
+    # Dược sĩ chỉ được thao tác trong các nhóm Danh mục, Tra cứu, Nội dung,
+    # Phản hồi và các trang tự quản lý thông tin đăng nhập/OTP của chính mình.
+    # Kiểm tra ở cấp ứng dụng để URL/API bị ẩn trong menu cũng không truy cập được.
+    from flask import abort as _abort, request as _request
+    from flask_login import current_user as _current_user
+    blueprint_duoc_si = {
+        "admin_dashboard",
+        "admin_dmt", "admin_ntbv", "admin_nhom_thuoc", "admin_hoat_chat", "admin_nhap_hang_loat",
+        "admin_thuoc", "admin_tttt", "admin_thtk", "admin_ttt", "admin_ttth", "admin_ttbn",
+        "admin_bv", "admin_dmbv",
+        "admin_y_kien", "admin_tin_nhan", "admin_thong_bao",
+        "admin_auth", "admin_otp",
+    }
+
+    @app.before_request
+    def _kiem_tra_quyen_duoc_si():
+        if not _request.path.startswith("/admin") or not _current_user.is_authenticated:
+            return None
+        if _current_user.vai_tro == "quan_tri":
+            return None
+        if _current_user.vai_tro == "duoc_si" and _request.blueprint in blueprint_duoc_si:
+            return None
+        _abort(403)
+
     # --- Nhật ký truy cập: hook toàn cục + tự tạo bảng nếu chưa có ---
     from app.utils import nhat_ky as _nhat_ky
     _nhat_ky.dang_ky(app)
