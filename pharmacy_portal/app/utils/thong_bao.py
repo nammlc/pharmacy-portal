@@ -50,10 +50,11 @@ def danh_dau_da_doc(admin_id, thong_bao_id=None):
     return n
 
 
-def dong_bo_da_doc_theo_khoa(khoa_gop):
-    """Việc đã được xử lý (duyệt ý kiến, trả lời khách) → thông báo tương ứng của MỌI admin thành đã đọc."""
+def dong_bo_da_doc_theo_khoa(khoa_gop, nguoi_nhan_id):
+    """Khi xử lý xong, chỉ đánh dấu thông báo của tài khoản đang thao tác là đã đọc."""
     if khoa_gop:
-        ThongBao.query.filter_by(khoa_gop=khoa_gop, da_doc=False).update({"da_doc": True}, synchronize_session=False)
+        ThongBao.query.filter_by(khoa_gop=khoa_gop, nguoi_nhan_id=nguoi_nhan_id,
+                                 da_doc=False).update({"da_doc": True}, synchronize_session=False)
 
 
 def _ten_nguoi(admin_id, cache):

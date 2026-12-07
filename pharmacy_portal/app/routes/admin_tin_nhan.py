@@ -147,7 +147,7 @@ def chan(khach_id):
 def xoa(khach_id):
     khach = _khach_hoac_404(khach_id)
     _ghi("xoa", khach, "Xoá toàn bộ cuộc trò chuyện và tài khoản khách")
-    TB.dong_bo_da_doc_theo_khoa(f"chat:{khach.id}")
+    TB.dong_bo_da_doc_theo_khoa(f"chat:{khach.id}", current_user.id)
     TinNhanRieng.query.filter_by(khach_id=khach.id).delete()
     db.session.delete(khach)
     db.session.commit()
