@@ -65,14 +65,16 @@ def che_email(e):
     return ten[:2] + "***@" + mien
 
 
-def trang_thai_kenh():
-    """Cho trang cài đặt: kênh nào đang bật, admin nào đã / chưa đăng ký email."""
+def trang_thai_kenh(nguoi_dung=None):
+    """Cho trang cài đặt: chỉ trả thông tin email của tài khoản đang xem trang."""
     s = _snapshot(current_app.config)
-    admin = _admin_dang_hoat_dong()
-    chi_tiet = [{"ten": a.ho_ten or a.ten_dang_nhap, "co_email": bool((a.email or "").strip()), "email": che_email(a.email)} for a in admin]
+    chi_tiet = []
+    if nguoi_dung is not None:
+        chi_tiet = [{"ten": nguoi_dung.ho_ten or nguoi_dung.ten_dang_nhap,
+                     "co_email": bool((nguoi_dung.email or "").strip()), "email": che_email(nguoi_dung.email)}]
     return {"telegram": bool(s["token"] and s["chat_ids"]), "so_nhom_telegram": len(s["chat_ids"]),
             "email_bat": s["email_bat"], "email_toi_da_gio": s["email_toi_da_gio"], "nhac_gio": s["nhac_gio"],
-            "admin_co_email": sum(1 for c in chi_tiet if c["co_email"]), "admin_tong": len(admin), "admin_chi_tiet": chi_tiet}
+            "admin_co_email": sum(1 for c in chi_tiet if c["co_email"]), "admin_chi_tiet": chi_tiet}
 
 
 # ───────────────────────────── Telegram ─────────────────────────────

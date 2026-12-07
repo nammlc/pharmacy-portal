@@ -70,7 +70,7 @@ def danh_sach():
     muc = q.order_by(ThongBao.ngay_tao.desc(), ThongBao.id.desc()).offset((trang - 1) * MOI_TRANG).limit(MOI_TRANG).all()
     return render_template("admin/thong_bao.html", muc=muc, tong=tong, trang=trang, moi_trang=MOI_TRANG, chi_chua_doc=chi_chua_doc,
                            tra_loi=TB.trang_thai_tra_loi(muc, gio_vn),
-                           chua_doc=TB.dem_chua_doc(current_user.id), kenh=KN.trang_thai_kenh())
+                           chua_doc=TB.dem_chua_doc(current_user.id), kenh=KN.trang_thai_kenh(current_user))
 
 
 @bp_admin.post("/gui-thu")

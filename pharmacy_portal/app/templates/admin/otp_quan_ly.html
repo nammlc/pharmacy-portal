@@ -24,7 +24,7 @@
   <form method="POST" id="otpHanhDong" autocomplete="off">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="form-row"><label for="mkXn">Mật khẩu</label><input type="password" id="mkXn" name="mat_khau" autocomplete="current-password" required></div>
-    <div class="form-row"><label for="maXn">Mã OTP 6 số</label><input type="text" id="maXn" name="ma" inputmode="numeric" maxlength="7" autocomplete="one-time-code" required style="max-width:180px; letter-spacing:.3em;"></div>
+    <div class="form-row"><label for="maXn">Mã OTP 6 số</label><input type="text" id="maXn" name="ma" inputmode="numeric" maxlength="7" autocomplete="one-time-code" required style="letter-spacing:.3em;"></div>
     <div class="form-actions" style="flex-wrap:wrap;">
       <button type="submit" class="btn btn-outline" formaction="{{ url_for('admin_otp.doi_thiet_bi') }}">Đổi thiết bị (QR mới)</button>
       <button type="submit" class="btn btn-outline" formaction="{{ url_for('admin_otp.tao_lai_du_phong') }}">Tạo lại mã dự phòng</button>

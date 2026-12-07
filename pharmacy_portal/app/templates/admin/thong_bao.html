@@ -17,19 +17,15 @@
 </div>
 
 <section class="kn-card">
-  <h2>Báo ra ngoài khi không mở trang quản trị</h2>
-  <p class="kn-sub">Chuông chỉ chạy khi có admin đang đăng nhập. Hai kênh dưới đây đẩy thông báo ra điện thoại để không bỏ sót ý kiến.</p>
+  <h2>Thông báo ngoài</h2>
   <ul class="kn-list">
     <li>
       <span class="kn-dot {{ 'on' if kenh.telegram else 'off' }}"></span>
-      <div><strong>Telegram</strong> — {% if kenh.telegram %}đã cấu hình ({{ kenh.so_nhom_telegram }} nơi nhận), báo tức thì.{% else %}chưa bật. Cần đặt <code>TELEGRAM_BOT_TOKEN</code> và <code>TELEGRAM_CHAT_ID</code> trong biến môi trường.{% endif %}</div>
+      <div><strong>Telegram</strong> — {{ 'Đang bật' if kenh.telegram else 'Đang tắt' }}</div>
     </li>
     <li>
       <span class="kn-dot {{ 'on' if kenh.email_bat and kenh.admin_co_email else 'off' }}"></span>
-      <div><strong>Email</strong> —
-        {% if not kenh.email_bat %}đang tắt (<code>THONG_BAO_EMAIL=0</code>).
-        {% elif not kenh.admin_co_email %}chưa có admin nào đăng ký email (vào menu tài khoản → Cập nhật email).
-        {% else %}mỗi ý kiến / tin nhắn mới gửi tới <b>tất cả {{ kenh.admin_co_email }}/{{ kenh.admin_tong }} admin đã đăng ký email</b>; khi có người trả lời, các admin còn lại nhận email "đã trả lời" (tối đa {{ kenh.email_toi_da_gio }} thư / giờ / người).{% endif %}</div>
+      <div><strong>Email</strong> — {% if not kenh.email_bat %}Đang tắt{% elif not kenh.admin_co_email %}Chưa có email{% else %}Đang bật{% endif %}</div>
     </li>
   </ul>
   <ul class="kn-admins">
@@ -37,7 +33,7 @@
     <li class="{{ 'ok' if a.co_email else 'no' }}">
       <span>{{ a.ten }}</span>
       {% if a.co_email %}<small>{{ a.email }}</small>
-      {% else %}<small>chưa đăng ký email{% if current_user.is_authenticated and (current_user.ho_ten or current_user.ten_dang_nhap) == a.ten %} — <a href="{{ url_for('admin_auth.cap_nhat_email') }}">đăng ký ngay</a>{% endif %}</small>{% endif %}
+      {% else %}<small>Chưa đăng ký email — <a href="{{ url_for('admin_auth.cap_nhat_email') }}">Thêm email</a></small>{% endif %}
     </li>
     {% endfor %}
   </ul>
@@ -45,7 +41,6 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <button class="btn btn-outline btn-sm">Gửi thử cho tôi</button>
   </form>
-  <p class="kn-sub" style="margin-top:8px">Riêng tư: tin nhắn riêng của khách <b>không</b> gửi nội dung ra ngoài (chỉ báo "có tin mới từ …"); số điện thoại không bao giờ gửi ra ngoài.</p>
 </section>
 
 <div class="yk-tabs">
