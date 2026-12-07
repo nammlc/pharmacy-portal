@@ -93,15 +93,36 @@ def danh_dau_da_doc(thong_bao_id=None):
 
 def xoa_thong_bao(thong_bao_id):
     """Xóa một sự kiện chung và mọi bản sao cũ của sự kiện đó."""
-    tb = db.session.get(ThongBao, thong_bao_id)
-    if tb is None:
-        return False
-    if tb.khoa_gop:
-        ThongBao.query.filter_by(khoa_gop=tb.khoa_gop).delete(synchronize_session=False)
-    else:
-        db.session.delete(tb)
+    return xoa_nhieu_thong_bao([thong_bao_id]) > 0
+
+
+def xoa_nhieu_thong_bao(thong_bao_ids):
+    ids = set()
+    for raw_id in thong_bao_ids:
+        value = str(raw_id)
+        if value.isdigit() and len(value) <= 12 and int(value) > 0:
+            ids.add(int(value))
+    if not ids:
+        return 0
+    muc = ThongBao.query.filter(ThongBao.id.in_(ids)).all()
+    khoa = {t.khoa_gop for t in muc if t.khoa_gop}
+    id_le = {t.id for t in muc if not t.khoa_gop}
+    dieu_kien = []
+    if khoa:
+        dieu_kien.append(ThongBao.khoa_gop.in_(khoa))
+    if id_le:
+        dieu_kien.append(ThongBao.id.in_(id_le))
+    if not dieu_kien:
+        return 0
+    so_su_kien = len(khoa) + len(id_le)
+    ThongBao.query.filter(db.or_(*dieu_kien)).delete(synchronize_session=False)
     db.session.commit()
-    return True
+    return so_su_kien
+
+
+def xoa_tat_ca_thong_bao():
+    ThongBao.query.delete(synchronize_session=False)
+    db.session.commit()
 
 
 def dong_bo_da_doc_theo_khoa(khoa_gop):

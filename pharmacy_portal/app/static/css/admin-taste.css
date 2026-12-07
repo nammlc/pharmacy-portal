@@ -166,12 +166,22 @@ nav.adm-pt { flex-wrap: wrap; row-gap: 10px; }
 .tb-page-list { border-radius: var(--r-lg); border: 1px solid var(--tk-line); background: #fff; }
 .tb-page-list li { display: flex; align-items: stretch; border-bottom: 1px solid var(--tk-line); }
 .tb-page-list li:last-child { border-bottom: 0; }
+.tb-row-select { display: grid; place-items: center; flex: 0 0 42px; background: #fff; cursor: pointer; }
+.tb-row-select input, .tb-bulk-select input { width: 17px; height: 17px; accent-color: var(--p-ink); cursor: pointer; }
 .tb-page-list li a { align-items: center; gap: 14px; padding: 14px 18px 14px 16px; border-left: 4px solid transparent; background: #fff; }
 .tb-page-list li a { flex: 1; min-width: 0; border-bottom: 0; }
 .tb-delete-form { display: flex; align-items: center; padding: 0 12px; background: #fff; }
 .tb-delete-btn { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--tk-line); border-radius: 50%; background: #fff; color: var(--p-muted); cursor: pointer; }
 .tb-delete-btn:hover { border-color: #d9a3a0; background: #fff4f3; color: #9b2520; }
 .tb-delete-btn:focus-visible { outline: 3px solid #246bb2; outline-offset: 2px; }
+.tb-bulk-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 12px 0; padding: 10px 12px; border: 1px solid var(--tk-line); border-radius: var(--r-md); background: #fff; }
+.tb-bulk-select { display: flex; align-items: center; gap: 12px; margin-right: auto; }
+.tb-bulk-select label { display: inline-flex; align-items: center; gap: 8px; color: var(--p-ink); font-size: 13px; cursor: pointer; }
+.tb-bulk-select > span { color: var(--p-muted); font-size: 12px; }
+.tb-bulk-toolbar form { margin: 0; }
+.tb-bulk-toolbar button:disabled { opacity: .5; cursor: not-allowed; }
+.tb-delete-all { color: #9b2520 !important; border-color: #e8c5c2 !important; }
+.tb-delete-all:hover { background: #fff4f3 !important; }
 .tb-page-list li.tb-unread a { background: #e6f2f1; border-left-color: #1f8a83; }
 .tb-page-list li.tb-unread a:hover { background: #d9ecea; }
 .tb-page-list li:not(.tb-unread) a:hover { background: #f6f4ef; }
@@ -263,6 +273,10 @@ nav.adm-pt { margin: 14px 0; }
 .account-proof-close button { width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--p-muted); font-size: 24px; cursor: pointer; }
 .account-proof-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 22px; }
 @media (max-width: 640px) {
+  .tb-bulk-select { width: 100%; margin-right: 0; }
+  .tb-row-select { flex-basis: 34px; }
+  .tb-delete-form { padding: 0 6px; }
+  .tb-delete-btn { width: 32px; height: 32px; }
   .account-item > summary { flex-wrap: wrap; gap: 8px; padding: 12px; }
   .account-summary-name { min-width: calc(100% - 58px); }
   .account-badge { margin-left: 46px; }

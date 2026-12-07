@@ -50,9 +50,28 @@
 
 {% if muc %}
 {{ so_trang(trang, tong, moi_trang, url_for('admin_thong_bao.danh_sach', chua_doc=1 if chi_chua_doc else None, trang='__P__'), 'thông báo', True) }}
+<div class="tb-bulk-toolbar">
+  <div class="tb-bulk-select">
+    <label><input type="checkbox" id="tbSelectAll"> Chọn tất cả trang này</label>
+    <span id="tbSelectedCount">Đã chọn 0</span>
+  </div>
+  <form id="tbBulkDeleteForm" method="post" action="{{ url_for('admin_thong_bao.xoa_da_chon') }}" onsubmit="return false;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="trang" value="{{ trang }}">
+    <input type="hidden" name="chua_doc" value="{{ 1 if chi_chua_doc else 0 }}">
+    <button id="tbDeleteSelected" class="btn btn-outline btn-sm" type="button" disabled>Xóa đã chọn</button>
+  </form>
+  <form id="tbDeleteAllForm" method="post" action="{{ url_for('admin_thong_bao.xoa_tat_ca') }}" onsubmit="return false;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-outline btn-sm tb-delete-all" type="button" onclick="moModal(this.form, 'toàn bộ thông báo', {tieuDe: 'Xóa tất cả thông báo', nut: 'Xóa tất cả'})">Xóa tất cả</button>
+  </form>
+</div>
 <ul class="tb-page-list">
   {% for t in muc %}
   <li class="{{ '' if t.da_doc else 'tb-unread' }}">
+    <label class="tb-row-select" aria-label="Chọn thông báo: {{ t.tieu_de }}">
+      <input class="tb-select-row" type="checkbox" name="tb_ids" value="{{ t.id }}" form="tbBulkDeleteForm">
+    </label>
     <a href="{{ url_for('admin_thong_bao.mo', tb_id=t.id) }}">
       <span class="tb-ico">{{ ic('message',16) if t.loai == 'y_kien_moi' else ic('mail',16) }}</span>
       <span class="tb-txt">
@@ -67,15 +86,42 @@
         <span class="tb-state {{ 'cu' if t.da_doc else 'moi' }}">{{ 'Đã đọc' if t.da_doc else 'Chưa đọc' }}</span>
       </span>
     </a>
-    <form method="post" action="{{ url_for('admin_thong_bao.xoa', tb_id=t.id) }}" class="tb-delete-form" onsubmit="return confirm('Xóa thông báo này khỏi danh sách chung cho tất cả tài khoản?');">
+    <form method="post" action="{{ url_for('admin_thong_bao.xoa', tb_id=t.id) }}" class="tb-delete-form" onsubmit="return false;">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <input type="hidden" name="trang" value="{{ trang }}">
       <input type="hidden" name="chua_doc" value="{{ 1 if chi_chua_doc else 0 }}">
-      <button class="tb-delete-btn" type="submit" aria-label="Xóa thông báo: {{ t.tieu_de }}" title="Xóa thông báo">{{ ic('trash', 16) }}</button>
+      <button class="tb-delete-btn" type="button" onclick="moModal(this.form, this.getAttribute('aria-label').replace('Xóa thông báo: ', ''), {tieuDe: 'Xóa thông báo', nut: 'Xóa'})" aria-label="Xóa thông báo: {{ t.tieu_de }}" title="Xóa thông báo">{{ ic('trash', 16) }}</button>
     </form>
   </li>
   {% endfor %}
 </ul>
+<script>
+(function () {
+  var all = document.getElementById("tbSelectAll");
+  var rows = Array.prototype.slice.call(document.querySelectorAll(".tb-select-row"));
+  var count = document.getElementById("tbSelectedCount");
+  var button = document.getElementById("tbDeleteSelected");
+  var bulkForm = document.getElementById("tbBulkDeleteForm");
+  if (!all || !rows.length || !count || !button) return;
+  function update() {
+    var selected = rows.filter(function (row) { return row.checked; }).length;
+    count.textContent = "Đã chọn " + selected;
+    button.disabled = selected === 0;
+    all.checked = selected === rows.length;
+    all.indeterminate = selected > 0 && selected < rows.length;
+  }
+  all.addEventListener("change", function () {
+    rows.forEach(function (row) { row.checked = all.checked; });
+    update();
+  });
+  rows.forEach(function (row) { row.addEventListener("change", update); });
+  button.addEventListener("click", function () {
+    var selected = rows.filter(function (row) { return row.checked; }).length;
+    if (selected) moModal(bulkForm, selected + " thông báo đã chọn", {tieuDe: "Xóa thông báo đã chọn", nut: "Xóa đã chọn"});
+  });
+  update();
+})();
+</script>
 {{ so_trang(trang, tong, moi_trang, url_for('admin_thong_bao.danh_sach', chua_doc=1 if chi_chua_doc else None, trang='__P__'), 'thông báo', True) }}
 {% else %}
 <div class="adm-empty">Không có thông báo nào.</div>

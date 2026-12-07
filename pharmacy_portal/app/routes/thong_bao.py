@@ -101,6 +101,30 @@ def xoa(tb_id):
                             chua_doc=1 if chua_doc else None))
 
 
+@bp_admin.post("/xoa-da-chon")
+def xoa_da_chon():
+    ids = request.form.getlist("tb_ids")
+    if len(ids) > MOI_TRANG:
+        abort(400)
+    so_xoa = TB.xoa_nhieu_thong_bao(ids)
+    flash(f"Đã xóa {so_xoa} thông báo đã chọn khỏi danh sách chung." if so_xoa
+          else "Chưa chọn thông báo nào để xóa.", "success" if so_xoa else "warning")
+    try:
+        trang = max(1, int(request.form.get("trang", 1)))
+    except (TypeError, ValueError):
+        trang = 1
+    chua_doc = request.form.get("chua_doc") == "1"
+    return redirect(url_for("admin_thong_bao.danh_sach", trang=trang,
+                            chua_doc=1 if chua_doc else None))
+
+
+@bp_admin.post("/xoa-tat-ca")
+def xoa_tat_ca():
+    TB.xoa_tat_ca_thong_bao()
+    flash("Đã xóa toàn bộ thông báo khỏi danh sách chung.", "success")
+    return redirect(url_for("admin_thong_bao.danh_sach"))
+
+
 @bp_admin.post("/doc-tat-ca")
 def doc_tat_ca_trang():
     TB.danh_dau_da_doc()

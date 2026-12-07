@@ -41,7 +41,7 @@
 </form>
 
 {% if muc %}
-<form id="bulkForm" method="post" action="{{ url_for('admin_y_kien.hang_loat') }}" class="yk-bulk">
+<form id="bulkForm" method="post" action="{{ url_for('admin_y_kien.hang_loat') }}" class="yk-bulk" onsubmit="return ykBulkSubmit(event, this)">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <input type="hidden" name="quay_lai" value="{{ request.full_path.rstrip('?') }}">
   <label class="yk-check-all"><input type="checkbox" id="ykChonHet"> Chọn tất cả</label>
@@ -50,7 +50,7 @@
     <option value="duyet">Duyệt</option><option value="tu_choi">Từ chối</option>
     <option value="spam">Đánh dấu spam</option><option value="xoa">Xoá</option>
   </select>
-  <button type="submit" class="btn btn-outline btn-sm" onclick="return confirm('Áp dụng cho các ý kiến đã chọn?')">Áp dụng</button>
+  <button type="submit" class="btn btn-outline btn-sm">Áp dụng</button>
   <button type="button" id="ykXoaChon" class="btn btn-danger btn-sm" style="margin-left:auto;" hidden>{{ ic('trash', 16) }}Xoá đã chọn (<span id="ykDem">0</span>)</button>
 </form>
 
@@ -91,10 +91,9 @@
         </form>
         {% endif %}
       {% endfor %}
-      <form method="post" action="{{ url_for('admin_y_kien.thao_tac', yk_id=y.id, hanh_dong='xoa') }}" class="inline-form"
-            onsubmit="return confirm('Xoá hẳn ý kiến này?')">
+      <form method="post" action="{{ url_for('admin_y_kien.thao_tac', yk_id=y.id, hanh_dong='xoa') }}" class="inline-form" onsubmit="return false;">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="quay_lai" value="{{ request.full_path.rstrip('?') }}">
-        <button type="submit" class="btn btn-outline btn-sm yk-del">Xoá</button>
+        <button type="button" class="btn btn-outline btn-sm yk-del" data-ten="{{ y.ten }}" onclick="moModal(this.form, this.dataset.ten, {tieuDe: 'Xóa ý kiến', nut: 'Xóa vĩnh viễn'})">Xoá</button>
       </form>
     </div>
 
@@ -115,6 +114,13 @@
 <div class="adm-empty">Không có ý kiến nào {% if trang_thai == 'cho_duyet' %}đang chờ duyệt{% else %}khớp bộ lọc{% endif %}.</div>
 {% endif %}
 <script>
+function ykBulkSubmit(event, form) {
+  if (form.elements['hanh_dong'].value !== 'xoa') return true;
+  event.preventDefault();
+  var n = Array.prototype.slice.call(document.querySelectorAll('input[name="ids"][form="bulkForm"]')).filter(function (c) { return c.checked; }).length;
+  if (n) moModal(form, n + ' ý kiến đã chọn', {tieuDe: 'Xóa ý kiến đã chọn', nut: 'Xóa vĩnh viễn'});
+  return false;
+}
 (function () {
   var all = document.getElementById('ykChonHet'), form = document.getElementById('bulkForm');
   var btn = document.getElementById('ykXoaChon'), dem = document.getElementById('ykDem');
@@ -131,9 +137,9 @@
   picks().forEach(function (c) { c.addEventListener('change', sync); });
   btn.addEventListener('click', function () {
     var n = picks().filter(function (c) { return c.checked; }).length;
-    if (!n || !confirm('XOÁ HẲN ' + n + ' ý kiến đã chọn? Không thể khôi phục.')) return;
+    if (!n) return;
     form.elements['hanh_dong'].value = 'xoa';
-    form.submit();
+    moModal(form, n + ' ý kiến đã chọn', {tieuDe: 'Xóa ý kiến đã chọn', nut: 'Xóa vĩnh viễn'});
   });
   sync();
 })();

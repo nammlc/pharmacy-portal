@@ -41,10 +41,9 @@
     {% if khach.bi_chan %}<input type="hidden" name="bo_chan" value="1"><button class="btn btn-outline btn-sm">Bỏ chặn khách</button>
     {% else %}<button class="btn btn-outline btn-sm" onclick="return confirm('Chặn khách này? Họ sẽ không nhắn được nữa.')">Chặn khách</button>{% endif %}
   </form>
-  <form method="post" action="{{ url_for('admin_tin_nhan.xoa', khach_id=khach.id) }}" class="inline-form"
-        onsubmit="return confirm('Xoá hẳn cuộc trò chuyện và tài khoản của khách này? Không thể khôi phục.')">
+  <form method="post" action="{{ url_for('admin_tin_nhan.xoa', khach_id=khach.id) }}" class="inline-form" onsubmit="return false;">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <button class="btn btn-outline btn-sm yk-del">Xoá cuộc trò chuyện</button>
+    <button type="button" class="btn btn-outline btn-sm yk-del" onclick="moModal(this.form, 'cuộc trò chuyện và tài khoản của khách này', {tieuDe: 'Xóa cuộc trò chuyện', nut: 'Xóa vĩnh viễn'})">Xoá cuộc trò chuyện</button>
   </form>
 </div>
 <script src="{{ url_for('static', filename='js/admin_chat.js') }}" defer></script>

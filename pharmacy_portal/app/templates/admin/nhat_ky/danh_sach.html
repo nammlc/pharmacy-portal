@@ -123,10 +123,10 @@
 <div class="admin-empty">Chưa có dòng nhật ký nào khớp bộ lọc.</div>
 {% endif %}
 
-<form method="POST" action="{{ url_for('admin_nhat_ky.xoa_cu') }}" class="nk-purge" onsubmit="return confirm('Xoá vĩnh viễn nhật ký cũ hơn số ngày đã chọn?');">
+<form method="POST" action="{{ url_for('admin_nhat_ky.xoa_cu') }}" class="nk-purge" onsubmit="return false;">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <span>Dọn thủ công mọi nhật ký cũ hơn</span>
   <select name="ngay"><option value="30">30 ngày</option><option value="90">90 ngày</option><option value="180" selected>180 ngày</option><option value="365">365 ngày</option></select>
-  <button type="submit" class="btn btn-secondary">Xoá</button>
+  <button type="button" class="btn btn-secondary" onclick="moModal(this.form, 'nhật ký cũ hơn số ngày đã chọn', {tieuDe: 'Xóa nhật ký cũ', nut: 'Xóa vĩnh viễn'})">Xoá</button>
 </form>
 {% endblock %}
