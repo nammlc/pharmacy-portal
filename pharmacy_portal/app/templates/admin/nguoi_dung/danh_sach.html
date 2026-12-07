@@ -1,0 +1,68 @@
+{% extends "admin/base.html" %}
+{% block title %}Quản lý tài khoản{% endblock %}
+{% block page_eyebrow %}Tài khoản{% endblock %}
+{% block admin_content %}
+<div class="admin-page-head">
+  <div><h1>Quản lý tài khoản</h1><p>Chỉ quản trị viên được phép thay đổi tài khoản, quyền và OTP.</p></div>
+</div>
+
+<section class="panel" style="margin-bottom:24px;">
+  <h2 class="panel-title">Tạo tài khoản</h2>
+  <form method="post" action="{{ url_for('admin_nguoi_dung.them') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="account-form-grid">
+      <label>Tên đăng nhập<input name="ten_dang_nhap" maxlength="100" required autocomplete="off"></label>
+      <label>Họ tên<input name="ho_ten" maxlength="150" autocomplete="name"></label>
+      <label>Email khôi phục<input type="email" name="email" maxlength="255" autocomplete="email"></label>
+      <label>Mật khẩu tạm (ít nhất 12 ký tự)<input type="password" name="mat_khau" minlength="12" required autocomplete="new-password"></label>
+      <label>Vai trò<select name="vai_tro"><option value="duoc_si">Dược sĩ</option><option value="quan_tri">Quản trị viên</option></select></label>
+    </div>
+    <button class="btn btn-primary" type="submit">Tạo tài khoản</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2 class="panel-title">Tài khoản hiện có ({{ users|length }})</h2>
+  <div class="adm-table-wrap">
+    <table class="adm-table">
+      <thead><tr><th>Tài khoản</th><th>Thông tin và quyền</th><th>OTP</th></tr></thead>
+      <tbody>
+      {% for user in users %}
+        <tr>
+          <td><strong>{{ user.ten_dang_nhap }}</strong><br><small>{{ 'Đang hoạt động' if user.dang_hoat_dong else 'Đã khóa' }}</small></td>
+          <td>
+            <form method="post" action="{{ url_for('admin_nguoi_dung.cap_nhat', user_id=user.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <div class="account-form-grid">
+                <label>Tên đăng nhập<input name="ten_dang_nhap" maxlength="100" value="{{ user.ten_dang_nhap }}" required></label>
+                <label>Họ tên<input name="ho_ten" maxlength="150" value="{{ user.ho_ten or '' }}"></label>
+                <label>Email khôi phục<input type="email" name="email" maxlength="255" value="{{ user.email or '' }}"><small>Bỏ trống để xóa email.</small></label>
+                <label>Vai trò<select name="vai_tro">
+                  <option value="duoc_si" {% if user.vai_tro == 'duoc_si' %}selected{% endif %}>Dược sĩ</option>
+                  <option value="quan_tri" {% if user.vai_tro == 'quan_tri' %}selected{% endif %}>Quản trị viên</option>
+                </select></label>
+                <label>Trạng thái<select name="dang_hoat_dong"><option value="1" {% if user.dang_hoat_dong %}selected{% endif %}>Được phép đăng nhập</option><option value="0" {% if not user.dang_hoat_dong %}selected{% endif %}>Thu hồi quyền đăng nhập</option></select></label>
+              </div>
+              <button class="btn btn-primary btn-sm" type="submit">Lưu thay đổi</button>
+            </form>
+          </td>
+          <td>
+            {% if user.totp_bat %}
+              <span>Đã liên kết</span>
+              {% if user.id != current_user.id %}
+              <form method="post" action="{{ url_for('admin_nguoi_dung.go_otp', user_id=user.id) }}" onsubmit="return confirm('Gỡ liên kết OTP của tài khoản này?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn btn-sm" type="submit">Gỡ OTP</button>
+              </form>
+              {% else %}<small>Không thể tự gỡ ở đây</small>{% endif %}
+            {% else %}<span>Chưa liên kết</span>{% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="3">Chưa có tài khoản nào.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

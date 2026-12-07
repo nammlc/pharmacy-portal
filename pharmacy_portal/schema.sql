@@ -14,6 +14,7 @@ CREATE TABLE nguoi_dung (
   ten_dang_nhap VARCHAR(100) NOT NULL UNIQUE,
   mat_khau_hash VARCHAR(255) NOT NULL,
   ho_ten VARCHAR(150),
+  email VARCHAR(255) UNIQUE,
   vai_tro VARCHAR(50) DEFAULT 'duoc_si',
   dang_hoat_dong BOOLEAN DEFAULT TRUE,
   ngay_tao DATETIME DEFAULT CURRENT_TIMESTAMP,

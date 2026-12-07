@@ -209,3 +209,11 @@ nav.adm-pt { margin: 14px 0; }
 .hcc-add.is-active { background: #e3f1ef; }
 .hcc-none { padding: 14px 12px; font-size: 14px; color: var(--p-muted); }
 .hcc-foot { padding: 8px 14px; border-top: 1px solid var(--tk-line); font-size: 12.5px; color: var(--p-muted); background: #faf9f6; }
+
+/* ---------- tài khoản ---------- */
+.account-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--s-3); margin-bottom: var(--s-4); }
+.account-form-grid label { display: grid; align-content: start; gap: 6px; font-size: 14px; font-weight: 500; }
+.account-form-grid input, .account-form-grid select { width: 100%; min-height: 44px; padding: 9px 12px; border: 1px solid var(--tk-line-strong); border-radius: var(--r-sm); background: #fff; color: var(--p-ink); font: 400 15px/1.4 var(--font-text); }
+.account-form-grid small { color: var(--p-muted); font-weight: 400; }
+.adm-table td form + form { margin-top: 8px; }
+.adm-table td form .btn { margin-top: 2px; }

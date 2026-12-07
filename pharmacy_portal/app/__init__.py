@@ -118,7 +118,8 @@ def create_app(config_class=Config):
             nguoi_dung = db.session.get(NguoiDung, int(ma))
         except ValueError:
             return None
-        if nguoi_dung is None or not dau or not hmac.compare_digest(dau, nguoi_dung.dau_van_tay_mat_khau()):
+        if (nguoi_dung is None or not nguoi_dung.dang_hoat_dong or not dau
+                or not hmac.compare_digest(dau, nguoi_dung.dau_van_tay_mat_khau())):
             return None
         return nguoi_dung
 
@@ -210,6 +211,9 @@ def create_app(config_class=Config):
 
     from app.routes.admin_otp import bp as admin_otp_bp
     app.register_blueprint(admin_otp_bp)
+
+    from app.routes.admin_nguoi_dung import bp as admin_nguoi_dung_bp
+    app.register_blueprint(admin_nguoi_dung_bp)
 
     from app.routes.admin_thung_rac import bp as admin_thung_rac_bp
     app.register_blueprint(admin_thung_rac_bp)
